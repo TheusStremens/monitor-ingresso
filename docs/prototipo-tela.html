@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<!-- PROTÓTIPO DESCARTÁVEL. Pergunta: como deve ser a tela do monitor de sessões?
+     Três variantes na mesma página, via ?variant=A|B|C. Ocupação real de 30/12 16:44; histórico simulado. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Protótipo: monitor de sessões</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--font);padding-bottom:96px}
+h1,h2,p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body[data-v=A]{--font:Outfit,system-ui,sans-serif;--bg:#140f0c;--ink:#f8ede2;--soft:#bfaa99;--line:#ffffff1f;--panel:#1d1612;--surface:#140f0c;--accent:#f0934a;--vaga:#e9d3bd;--occ:#4b3d34;--h0:#3a2a20;--h1:#8a4a1f;--h2:#d97b35;--h3:#ffc58f;--on:#1a100a}
+body[data-v=B]{--font:Barlow,system-ui,sans-serif;--bg:#e9ede6;--ink:#14302a;--soft:#4f655e;--line:#14302a26;--panel:#f7f9f4;--surface:#f7f9f4;--accent:#c8401d;--vaga:#2d6a5a;--occ:#c3cdc5;--h0:#dfe3da;--h1:#e79a7d;--h2:#cf4a26;--h3:#7a1f0b;--on:#fff}
+body[data-v=C]{--font:Figtree,system-ui,sans-serif;--bg:#0c1a2b;--ink:#eaf3fa;--soft:#9db3c6;--line:#ffffff1c;--panel:#13263b;--surface:#13263b;--accent:#4cc9bd;--vaga:#7fb2e0;--occ:#30465d;--h0:#1c3448;--h1:#247a83;--h2:#3fb5ae;--h3:#b4f3e6;--on:#08202a}
+.soft{color:var(--soft)}
+.small{font-size:14px}
+/* controles */
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:12px;background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.seg button{padding:7px 13px;border-radius:9px;font-size:14px;font-weight:500;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+.step{display:inline-flex;align-items:center;gap:6px}
+.step button{width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--ink) 11%,transparent);font-size:18px;line-height:1}
+.step b{min-width:92px;text-align:center;font-weight:600}
+.link{padding:4px 0;text-decoration:underline;text-underline-offset:3px;font-size:14px;color:var(--soft)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--soft)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend svg{width:16px;height:16px;flex:none}
+/* mapa */
+.map svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;cursor:crosshair}
+.map .s rect,.map .s circle{transition:fill .5s,opacity .5s}
+.map text{fill:var(--soft);font-size:11px;text-anchor:middle;font-weight:500}
+.s .sp{fill:none;stroke:var(--soft);stroke-width:1.6}
+.s .ring{fill:none;stroke:var(--ink);stroke-width:2.2}
+.s.new .pulse{animation:pulse 2.4s ease-out infinite}
+.pulse{fill:none;stroke:var(--accent);stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{0%{opacity:.9;transform:scale(.7)}80%,100%{opacity:0;transform:scale(1.7)}}
+.s.out{opacity:.25}
+.drag{fill:var(--accent);fill-opacity:.14;stroke:var(--accent);stroke-dasharray:4 3}
+/* gráfico */
+.chart{position:relative}
+.chart svg{display:block;width:100%;overflow:visible}
+.chart text{font-size:12px;fill:var(--soft)}
+.chart .em{fill:var(--ink);font-weight:600;font-size:13px}
+.opts{list-style:none;margin:0;padding:0}
+.opts li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.opts b{font-weight:600}
+#tip{position:fixed;z-index:30;pointer-events:none;padding:7px 11px;border-radius:9px;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.35;opacity:0;transition:opacity .12s;max-width:230px}
+
+/* A: a sala. A resposta aparece projetada na tela do cinema */
+.A{position:relative;overflow:hidden}
+.A .amb{position:absolute;inset:-80px -80px auto;height:760px;background:var(--poster) center 25%/cover;filter:blur(70px) saturate(1.2);opacity:.34;mask-image:linear-gradient(#000 35%,transparent)}
+.A>*:not(.amb){position:relative}
+.A header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:16px 36px}
+.A header h2{font-size:18px;font-weight:600}
+.A .btn{border:1px solid var(--line);border-radius:11px;padding:8px 15px;font-size:14px}
+.A .hall{max-width:1080px;margin:0 auto;padding:0 24px}
+.A .screen{position:relative;margin:0 5%;min-height:210px;display:grid;place-items:center;text-align:center;padding:30px 48px 38px;color:#fff;background:linear-gradient(#1b0f08b8,#1b0f08b8),var(--poster) center 32%/cover;clip-path:polygon(0 0,100% 0,96.5% 100%,3.5% 100%)}
+.A .screen h1{font-size:clamp(40px,6.4vw,82px);line-height:1.02;font-weight:600;letter-spacing:-.025em;text-wrap:balance}
+.A .screen p{margin-top:12px;font-size:19px;max-width:34em;text-wrap:balance}
+.A .beam{height:70px;margin:0 8%;background:linear-gradient(color-mix(in srgb,var(--accent) 38%,transparent),transparent);clip-path:polygon(0 0,100% 0,108% 100%,-8% 100%);margin-bottom:-58px;filter:blur(7px)}
+.A .tools{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px 28px;padding:16px 0 8px}
+.A .map{max-width:830px;margin:0 auto}
+.A .legend{justify-content:center;padding:10px 0 34px}
+.A .foot{border-top:1px solid var(--line);background:var(--panel)}
+.A .foot>div{max-width:1180px;margin:0 auto;padding:32px 36px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:44px}
+.A .nums div{padding:0 0 18px}
+.A .nums strong{display:block;font-size:34px;font-weight:600;line-height:1.1}
+
+/* B: o cartaz. Página clara, lida de cima a baixo */
+.B{display:grid;grid-template-columns:minmax(260px,33vw) minmax(0,1fr)}
+.B aside{position:sticky;top:0;height:100vh;background:var(--ink) var(--poster) center/cover}
+.B main{padding:48px clamp(24px,5vw,76px) 40px;max-width:980px}
+.B .meta{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:space-between;font-weight:500}
+.B h1{font:700 clamp(68px,10.5vw,158px)/.84 "Barlow Condensed",sans-serif;letter-spacing:-.02em;margin:38px 0 24px;text-wrap:balance}
+.B .lead{font-size:25px;line-height:1.36;max-width:29em;text-wrap:pretty}
+.B .lead b{font-weight:600;box-shadow:inset 0 -.36em color-mix(in srgb,var(--accent) 25%,transparent)}
+.B section{margin-top:56px;border-top:2px solid var(--ink);padding-top:16px}
+.B section h2{font:700 32px/1.1 "Barlow Condensed",sans-serif}
+.B .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-bottom:18px}
+.B .map{background:var(--panel);border-radius:4px;padding:18px 14px}
+.B .pick{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 44px;margin-top:18px}
+.B .legend{margin-top:12px}
+
+/* C: a linha do tempo. O gráfico comanda e a sala volta no tempo com ele */
+.C header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;padding:20px 32px}
+.C header img{width:46px;height:68px;object-fit:cover;border-radius:6px;background:var(--panel)}
+.C header h2{font-size:18px;font-weight:600}
+.C .say{text-align:right}
+.C .say h1{font-size:28px;font-weight:700;line-height:1.15}
+.C .time{background:var(--panel);padding:20px 32px 18px}
+.C .time .top{display:flex;flex-wrap:wrap;gap:8px 44px;align-items:flex-end;margin-bottom:6px}
+.C .clock{font-size:60px;font-weight:700;line-height:1;letter-spacing:-.03em;min-width:3em}
+.C .kv strong{display:block;font-size:24px;font-weight:600;line-height:1.2}
+.C .ctl{display:flex;gap:16px;align-items:center;margin-top:8px}
+.C .ctl input{flex:1;accent-color:var(--accent)}
+.C .play{background:var(--accent);color:var(--on);padding:9px 18px;border-radius:10px;font-weight:600;white-space:nowrap}
+.C .grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:40px;padding:26px 32px}
+.C .side h2{font-size:17px;font-weight:600;margin-bottom:8px}
+.C .side section+section{margin-top:30px}
+.C .bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:12px}
+
+/* barra do protótipo: não faz parte do design */
+#sw{position:fixed;z-index:40;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:14px;background:#fff;color:#111;font:500 14px/1.2 system-ui,sans-serif;box-shadow:0 8px 30px #0006;white-space:nowrap}
+#sw button{width:36px;height:36px;border-radius:9px;font-size:18px}
+#sw button:hover{background:#eee}
+#sw b{min-width:148px;text-align:center}
+#sw select{font:inherit;padding:8px;border:1px solid #bbb;border-radius:8px;background:#fff;color:#111}
+@media(max-width:820px){
+ .A header{padding:16px 18px}.A .hall{padding:0 10px}.A .screen{margin:0;padding:24px 28px 30px;min-height:190px}.A .screen p{font-size:16px}
+ .A .foot>div{grid-template-columns:minmax(0,1fr);padding:24px 18px;gap:20px}
+ .B{grid-template-columns:minmax(0,1fr)}.B aside{position:static;height:210px;background-position:center 25%}.B main{padding:24px 18px}.B .lead{font-size:20px}.B .pick{grid-template-columns:minmax(0,1fr)}
+ .C header{grid-template-columns:auto minmax(0,1fr);padding:16px 18px}.C .say{grid-column:1/-1;text-align:left}.C .time{padding:16px 18px}.C .grid{grid-template-columns:minmax(0,1fr);padding:20px 18px}
+ #sw b{min-width:104px}#sw{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="tip" role="status"></div><div id="sw"></div>
+<script>
+const RAW=[["N 1",2,3,"O",".",0],["N 2",2,4,"C",".",0],["N 3",2,5,"N",".",0],["N 4",2,6,"N",".",0],["N 5",2,7,"N",".",0],["N 6",2,8,"N",".",0],["N 7",2,9,"N",".",0],["N 8",2,10,"N",".",0],["N 9",2,11,"N",".",0],["N 10",2,12,"N",".",0],["N 11",2,13,"N",".",0],["N 12",2,14,"N",".",0],["N 13",2,15,"N",".",0],["N 14",2,16,"N",".",0],["N 15",2,17,"N",".",0],["N 16",2,18,"N",".",0],["N 17",2,19,"O",".",0],["N 18",2,20,"C",".",0],["N 19",2,21,"N",".",0],["N 20",2,22,"N",".",0],["M 1",3,4,"N",".",0],["M 2",3,5,"N",".",0],["M 3",3,6,"N","x",0],["M 4",3,7,"N","x",0],["M 5",3,8,"N","x",0],["M 6",3,9,"N","x",0],["M 7",3,10,"N",".",0],["M 8",3,11,"N","x",1],["M 9",3,12,"N","x",1],["M 10",3,13,"N",".",0],["M 11",3,14,"N","x",1],["M 12",3,15,"N","x",1],["M 13",3,16,"N",".",0],["M 14",3,17,"N",".",0],["M 15",3,18,"N",".",0],["M 16",3,21,"N",".",0],["M 17",3,22,"N",".",0],["M 18",3,23,"N",".",0],["L 1",4,4,"N","x",1],["L 2",4,5,"N","x",1],["L 3",4,6,"N",".",0],["L 4",4,7,"N",".",0],["L 5",4,8,"N",".",0],["L 6",4,9,"N","x",1],["L 7",4,10,"N",".",0],["L 8",4,11,"N","x",1],["L 9",4,12,"N","x",1],["L 10",4,13,"N","x",1],["L 11",4,14,"N","x",1],["L 12",4,15,"N","x",1],["L 13",4,16,"N","x",1],["L 14",4,17,"N","x",1],["L 15",4,18,"N",".",0],["L 16",4,21,"N","x",1],["L 17",4,22,"N","x",1],["L 18",4,23,"N","x",1],["K 1",5,4,"N",".",0],["K 2",5,5,"N",".",0],["K 3",5,6,"N",".",0],["K 4",5,7,"N",".",0],["K 5",5,8,"N","x",1],["K 6",5,9,"N","x",1],["K 7",5,10,"N",".",0],["K 8",5,11,"N","x",1],["K 9",5,12,"N","x",1],["K 10",5,13,"N",".",0],["K 11",5,14,"N","x",1],["K 12",5,15,"N","x",1],["K 13",5,16,"N",".",0],["K 14",5,17,"N","x",0],["K 15",5,18,"N","x",0],["K 16",5,21,"N",".",0],["K 17",5,22,"N",".",0],["K 18",5,23,"N",".",0],["J 1",6,4,"N",".",0],["J 2",6,5,"N",".",0],["J 3",6,6,"N",".",0],["J 4",6,7,"N","x",1],["J 5",6,8,"N","x",1],["J 6",6,9,"N",".",0],["J 7",6,10,"N",".",0],["J 8",6,11,"N","x",1],["J 9",6,12,"N","x",1],["J 10",6,13,"N",".",0],["J 11",6,14,"N",".",0],["J 12",6,15,"N",".",0],["J 13",6,16,"N",".",0],["J 14",6,17,"N",".",0],["J 15",6,18,"N",".",0],["J 16",6,21,"N","x",1],["J 17",6,22,"N","x",1],["J 18",6,23,"N",".",0],["I 1",7,4,"N",".",0],["I 2",7,5,"N","x",1],["I 3",7,6,"N","x",1],["I 4",7,7,"N",".",0],["I 5",7,8,"N",".",0],["I 6",7,9,"N","x",1],["I 7",7,10,"N",".",0],["I 8",7,11,"N","x",1],["I 9",7,12,"N","x",1],["I 10",7,13,"N",".",0],["I 11",7,14,"N","x",1],["I 12",7,15,"N","x",1],["I 13",7,16,"N",".",0],["I 14",7,17,"N",".",0],["I 15",7,18,"N",".",0],["I 16",7,21,"N",".",0],["I 17",7,22,"N",".",0],["I 18",7,23,"N",".",0],["H 1",8,4,"N",".",0],["H 2",8,5,"N",".",0],["H 3",8,6,"N",".",0],["H 4",8,7,"N",".",0],["H 5",8,8,"N",".",0],["H 6",8,9,"N","x",1],["H 7",8,10,"N","x",1],["H 8",8,11,"N","x",1],["H 9",8,12,"N","x",1],["H 10",8,13,"N","x",1],["H 11",8,14,"N",".",0],["H 12",8,15,"N",".",0],["H 13",8,16,"N","x",1],["H 14",8,17,"N","x",1],["H 15",8,18,"N",".",0],["H 16",8,21,"N",".",0],["H 17",8,22,"N",".",0],["H 18",8,23,"N",".",0],["G 1",9,4,"N","x",1],["G 2",9,5,"N","x",1],["G 3",9,6,"N",".",0],["G 4",9,7,"N",".",0],["G 5",9,8,"N",".",0],["G 6",9,9,"N",".",0],["G 7",9,10,"N",".",0],["G 8",9,11,"N","x",1],["G 9",9,12,"N","x",1],["G 10",9,13,"N",".",0],["G 11",9,14,"N",".",0],["G 12",9,15,"N",".",0],["G 13",9,16,"N",".",0],["G 14",9,17,"N",".",0],["G 15",9,18,"N",".",0],["F 1",10,4,"N",".",0],["F 2",10,5,"N",".",0],["F 3",10,6,"N",".",0],["F 4",10,7,"N",".",0],["F 5",10,8,"N",".",0],["F 6",10,9,"N",".",0],["F 7",10,10,"N",".",0],["F 8",10,11,"N",".",0],["F 9",10,12,"N",".",0],["F 10",10,13,"N",".",0],["F 11",10,14,"N",".",0],["F 12",10,15,"N",".",0],["F 13",10,16,"N",".",0],["F 14",10,17,"N",".",0],["F 15",10,18,"N",".",0],["E 1",11,4,"N",".",0],["E 2",11,5,"N",".",0],["E 3",11,6,"N",".",0],["E 4",11,7,"N",".",0],["E 5",11,8,"N",".",0],["E 6",11,9,"N",".",0],["E 7",11,10,"N",".",0],["E 8",11,11,"N",".",0],["E 9",11,12,"N",".",0],["E 10",11,13,"N",".",0],["E 11",11,14,"N",".",0],["E 12",11,15,"N",".",0],["E 13",11,16,"N",".",0],["E 14",11,17,"N",".",0],["E 15",11,18,"N",".",0],["D 1",12,4,"N",".",0],["D 2",12,5,"N",".",0],["D 3",12,6,"N",".",0],["D 4",12,7,"N",".",0],["D 5",12,8,"N",".",0],["D 6",12,9,"N",".",0],["D 7",12,10,"N",".",0],["D 8",12,11,"N","x",1],["D 9",12,12,"N",".",0],["D 10",12,13,"N",".",0],["D 11",12,14,"N",".",0],["D 12",12,15,"N",".",0],["D 13",12,16,"N",".",0],["D 14",12,17,"C",".",0],["D 15",12,18,"R",".",0],["C 1",13,6,"C",".",0],["C 2",13,7,"D",".",0],["C 3",13,8,"D",".",0],["C 4",13,9,"C",".",0],["C 5",13,10,"N",".",0],["C 6",13,11,"D",".",0],["C 7",13,12,"C",".",0],["C 8",13,13,"C",".",0],["C 9",13,14,"D",".",0],["C 10",13,15,"D",".",0],["C 11",13,16,"C",".",0],["B 1",15,4,"N",".",0],["B 2",15,5,"N",".",0],["B 3",15,6,"N",".",0],["B 4",15,7,"N",".",0],["B 5",15,8,"N",".",0],["B 6",15,9,"N",".",0],["B 7",15,10,"N",".",0],["B 8",15,11,"N",".",0],["B 9",15,12,"N",".",0],["B 10",15,13,"N",".",0],["B 11",15,14,"N",".",0],["B 12",15,15,"N",".",0],["B 13",15,16,"N",".",0],["B 14",15,17,"N",".",0],["B 15",15,18,"N",".",0],["B 16",15,19,"N",".",0],["B 17",15,20,"N",".",0],["A 1",16,4,"R",".",0],["A 2",16,5,"C",".",0],["A 3",16,6,"N",".",0],["A 4",16,7,"N",".",0],["A 5",16,8,"N",".",0],["A 6",16,9,"N",".",0],["A 7",16,10,"N",".",0],["A 8",16,11,"N",".",0],["A 9",16,12,"N",".",0],["A 10",16,13,"N",".",0],["A 11",16,14,"N",".",0],["A 12",16,15,"N",".",0],["A 13",16,16,"N",".",0],["A 14",16,17,"N",".",0],["A 15",16,18,"N",".",0],["A 16",16,19,"C",".",0],["A 17",16,20,"R","b",0]];
+const POSTER='https://ingresso-a.akamaihd.net/prd/img/movie/duna-parte-3/3383b089-ff40-49d4-873a-8dff4f8ab40f.webp';
+document.body.style.setProperty('--poster',`url(${POSTER})`);
+const M=(h,m)=>h*60+m, NOW=M(16,44), END=M(17,50), GAP=[M(15,32),M(15,46)];
+const hh=t=>`${Math.floor(t/60)}:${String(Math.round(t)%60).padStart(2,'0')}`;
+const TYPES={O:'obeso',C:'acompanhante',R:'mobilidade reduzida',D:'cadeirante'};
+const NAMES={A:'A · A sala',B:'B · O cartaz',C:'C · Linha do tempo'};
+const q=new URLSearchParams(location.search);
+let V=NAMES[q.get('variant')]?q.get('variant'):'A', SC=q.get('cenario')||'espera';
+let layer='vagas',group=2,area=null,T=NOW,START,seats,live=[],timer=null;
+
+function rng(s){return()=>((s=Math.imul(s^s>>>15,1|s)+0x6D2B79F5|0,(s^s>>>14)>>>0)/4294967296)}
+const quality=s=>1/(1+((s.col-11)/6)**2+((s.line-6.8)/3.6)**2);
+function build(){
+  const r=rng(41);
+  START=SC==='semdados'?M(16,40):M(14,0);
+  seats=RAW.map(([label,line,col,type,st,before])=>({label,line,col,type,common:type==='N',blocked:st==='b',sold:st==='x'?0:Infinity,before}));
+  // compras costumam ser de lugares vizinhos: vizinhos recebem o mesmo horário simulado
+  const assign=(list,f)=>{let prev;list.forEach(s=>{s.sold=prev&&prev.line===s.line&&prev.col===s.col-1&&r()<.7?prev.sold:f(s);prev=s})};
+  const skip=t=>t>GAP[0]&&t<GAP[1]?GAP[1]:t;
+  const old=seats.filter(s=>s.sold===0&&s.before),neu=seats.filter(s=>s.sold===0&&!s.before);
+  if(SC==='semdados')assign(neu,()=>r()<.4?NOW-2:0);
+  else{assign(old,()=>r()<.42?0:skip(Math.round(START+(M(16,32)-START)*r()**.75)));assign(neu,()=>Math.round(M(16,33)+r()*10))}
+  if(SC==='acabando'){
+    const pick=seats.filter(s=>s.common&&s.sold===Infinity&&!s.blocked).sort((a,b)=>quality(b)-quality(a)+(r()-.5)*.16).slice(0,122).sort((a,b)=>a.line-b.line||a.col-b.col);
+    assign(pick,()=>skip(Math.round(START+(NOW-START)*r()**.5)));
+  }
+  T=NOW;
+}
+const commons=()=>seats.filter(s=>s.common&&!s.blocked);
+const free=(s,t)=>s.common&&!s.blocked&&s.sold>t;
+const inArea=s=>!area||area.has(s.label);
+function options(t){
+  const rows={};seats.forEach(s=>{if(free(s,t)&&inArea(s))(rows[s.line]??=[]).push(s)});
+  const all=[];
+  for(const row of Object.values(rows)){row.sort((a,b)=>a.col-b.col);
+    for(let i=0;i+group<=row.length;i++){const w=row.slice(i,i+group);if(w[group-1].col-w[0].col===group-1)all.push({w,q:w.reduce((n,s)=>n+quality(s),0)/group})}}
+  all.sort((a,b)=>b.q-a.q);
+  const best=[],used=new Set();for(const o of all){if(best.length===3)break;if(o.w.some(s=>used.has(s)))continue;o.w.forEach(s=>used.add(s));best.push(o)}
+  return{n:all.length,best};
+}
+function stats(t){
+  const c=commons(),vac=c.filter(s=>s.sold>t).length,win=Math.min(45,Math.max(1,t-START));
+  const rate=c.filter(s=>s.sold>0&&s.sold<=t&&s.sold>t-win).length/win,left=END-t;
+  const enough=t-START>=15,lo=Math.max(0,Math.round(vac-rate*left*1.6)),hi=Math.max(0,Math.round(vac-rate*left*.7)),o=options(t);
+  let title,why;
+  if(!enough){title='Ainda sem dados';why=`Monitorando há ${t-START} min. A orientação aparece depois de 15 min de leituras.`}
+  else if(o.n<=3){title='Compre logo';why=o.n?`Restam só ${o.n} opções para ${group} juntos${area?' na sua área':''}.`:`Não há mais ${group} lugares juntos${area?' na sua área':''}.`}
+  else if(lo<=20){title='Compre logo';const a=t+vac/(rate*1.6),b=t+vac/(rate*.7);why=b<=END?`No ritmo atual, as vagas acabam entre ${hh(a)} e ${hh(b)}.`:`No ritmo atual, a sala pode lotar a partir das ${hh(a)}.`}
+  else{title='Pode esperar';why=`No ritmo atual, a sala deve começar com ${lo} a ${hi} vagas.`}
+  return{vac,total:c.length,rate,lo,hi,enough,o,title,why,special:seats.filter(s=>!s.common&&!s.blocked&&s.sold>t).length};
+}
+function heat(t){ // regiões disputadas: densidade observada, com peso maior para vendas recentes
+  const c=commons(),h=new Map();let max=0;
+  c.forEach(s=>{let n=0,d=0;c.forEach(o=>{const w=Math.exp(-((o.col-s.col)**2+(o.line-s.line)**2*1.4)/4);d+=w;if(o.sold<=t)n+=w*(o.sold>t-60&&o.sold>0?1.6:1)});h.set(s,n/d);max=Math.max(max,n/d)});
+  const min=Math.min(...h.values());h.forEach((v,k)=>h.set(k,((v-min)/((max-min)||1))**1.15));return h;
+}
+function chance(t){ // chance de sair: centro + procura na região
+  const h=heat(t),a=commons().filter(s=>s.sold>t).map(s=>[s,quality(s)*.55+h.get(s)*.45]).sort((x,y)=>y[1]-x[1]);
+  return new Map(a.map(([s],i)=>[s,i<a.length*.2?3:i<a.length*.5?2:1]));
+}
+const ramp=v=>v<.5?`color-mix(in oklab,var(--h2) ${v*200}%,var(--h0))`:`color-mix(in oklab,var(--h3) ${(v-.5)*200}%,var(--h2))`;
+
+/* ---------- mapa ---------- */
+function mountMap(el,{hall}){
+  const P=34,W=(hall?26:22)*P+30,xy=s=>{
+    if(!hall)return[(s.col-2.5)*P+18,(s.line-1.4)*P];
+    const row=17-s.line,dx=11.8-s.col;return[W/2+dx*P*(.80+.013*row),row*P*.98+34-dx*dx*.42]};
+  const H=hall?15.9*P+34:15.9*P+30;
+  const lab={};seats.forEach(s=>{const k=s.label[0];(lab[k]??=[]).push(s)});
+  const rows=Object.entries(lab).map(([k,a])=>{const y0=xy({line:a[0].line,col:3})[1];const cs=a.map(s=>s.col),e=(hall?[Math.min(...cs)-1.15,Math.max(...cs)+1.15]:[2.1,23.9]).map(c=>xy({line:a[0].line,col:c}));return e.map(([x,y])=>`<text x="${x}" y="${y+4}">${k}</text>`).join('')}).join('');
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mapa da sala 3">${hall?'':`<path d="M${W*.14} ${H-20} Q${W/2} ${H-2} ${W*.86} ${H-20}" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/><text x="${W/2}" y="${H-26}">Tela</text>`}${rows}
+  ${seats.map((s,i)=>{const[x,y]=xy(s);return`<g class="s" data-i="${i}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect x="-16" y="-16" width="32" height="32" fill="transparent"/><circle class="pulse" r="13"/><rect class="v" x="-12" y="-12" width="24" height="24" rx="7"/><circle class="o" r="6.5"/><rect class="ring" x="-15" y="-15" width="30" height="30" rx="9" visibility="hidden"/></g>`}).join('')}<rect class="drag" visibility="hidden"/></svg>`;
+  const svg=el.firstChild,gs=[...svg.querySelectorAll('.s')],drag=svg.querySelector('.drag');
+  gs.forEach((g,i)=>{const s=seats[i];if(s.blocked){g.querySelector('.v').remove();g.querySelector('.o').remove();g.insertAdjacentHTML('beforeend','<path d="M-6-6 6 6M6-6-6 6" stroke="var(--soft)" stroke-width="2"/>')}else if(!s.common){const v=g.querySelector('.v');v.classList.add('sp');v.setAttribute('x',-10.5);v.setAttribute('y',-10.5);v.setAttribute('width',21);v.setAttribute('height',21)}});
+  const up=()=>{
+    const h=layer==='disputa'?heat(T):null,c=layer==='chance'?chance(T):null,best=new Set((options(T).best[0]?.w)||[]);
+    gs.forEach((g,i)=>{const s=seats[i];g.classList.toggle('out',!inArea(s));if(s.blocked)return;
+      const v=g.querySelector('.v'),o=g.querySelector('.o'),occ=s.sold<=T;
+      g.classList.toggle('new',occ&&s.sold>T-6&&s.sold>0);
+      o.style.opacity=occ?1:0;if(s.common)v.style.opacity=occ?0:1;
+      if(s.common){const col=h?ramp(h.get(s)):c&&!occ?`var(--h${c.get(s)})`:null;v.style.fill=col||'var(--vaga)';o.style.fill=h?col:'var(--occ)'}
+      g.querySelector('.ring').setAttribute('visibility',best.has(s)?'visible':'hidden')});
+  };
+  // arrastar marca a área de interesse
+  let a=null;const pt=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());return[p.x,p.y]};
+  svg.onpointerdown=e=>{a=pt(e);svg.setPointerCapture(e.pointerId)};
+  svg.onpointermove=e=>{
+    if(a){const b=pt(e);drag.setAttribute('visibility','visible');drag.setAttribute('x',Math.min(a[0],b[0]));drag.setAttribute('y',Math.min(a[1],b[1]));drag.setAttribute('width',Math.abs(a[0]-b[0]));drag.setAttribute('height',Math.abs(a[1]-b[1]));return}
+    const g=document.elementFromPoint(e.clientX,e.clientY)?.closest('.s');if(!g)return tip();const s=seats[g.dataset.i],occ=s.sold<=T;
+    let x=s.blocked?'Bloqueado':occ?(s.sold?`Ocupado às ${hh(s.sold)}`:'Já ocupado no início do monitoramento'):s.common?'Vaga':`Assento especial: ${TYPES[s.type]}`;
+    if(!occ&&s.common&&!s.blocked)x+=`<br>Chance de sair: ${['','baixa','média','alta'][chance(T).get(s)]}`;
+    tip(e,`<b>${s.label}</b><br>${x}`)};
+  svg.onpointerleave=()=>tip();
+  svg.onpointerup=e=>{const b=a&&pt(e);drag.setAttribute('visibility','hidden');
+    if(a&&Math.hypot(a[0]-b[0],a[1]-b[1])>20){const inn=seats.filter(s=>{const[x,y]=xy(s);return x>=Math.min(a[0],b[0])&&x<=Math.max(a[0],b[0])&&y>=Math.min(a[1],b[1])&&y<=Math.max(a[1],b[1])&&s.common});area=inn.length?new Set(inn.map(s=>s.label)):null;refresh()}a=null};
+  live.push(up);
+}
+/* ---------- gráfico ---------- */
+function mountChart(el,{h=230,scrub}={}){
+  el.classList.add('chart');
+  const up=()=>{
+    const w=el.clientWidth,L=34,R=w<500?12:96,top=18,B=h-26,c=commons(),tot=c.length,x0=Math.min(START,NOW-20);
+    const X=t=>L+(t-x0)/(END-x0)*(w-L-R),Y=v=>B-v/220*(B-top),vac=t=>c.filter(s=>s.sold>t).length,S=stats(NOW);
+    let seg='',gap=SC!=='semdados';
+    const path=(a,b)=>{let d='';for(let t=a;t<=b;t+=2)d+=(d?'L':'M')+X(t).toFixed(1)+' '+Y(vac(t)).toFixed(1);return d};
+    const parts=gap?[[START,GAP[0]],[GAP[1],NOW]]:[[START,NOW]];
+    parts.forEach(([a,b])=>{const d=path(a,b);seg+=`<path d="${d}L${X(b)} ${B}L${X(a)} ${B}Z" fill="var(--accent)" opacity=".1"/><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>`});
+    const ticks=[];for(let t=Math.ceil(x0/30)*30;t<=END;t+=w<600?60:30)ticks.push(t);
+    const cone=S.enough?`<path d="M${X(NOW)} ${Y(S.vac)}L${X(END)} ${Y(S.hi)}V${Y(S.lo)}Z" fill="var(--accent)" opacity=".28"/>${R>50?`<text class="em" x="${X(END)+8}" y="${(Y(S.hi)+Y(S.lo))/2+1}">${S.hi?`${S.lo} a ${S.hi}`:'lotada'}</text><text x="${X(END)+8}" y="${(Y(S.hi)+Y(S.lo))/2+17}">no início</text>`:''}`:'';
+    el.innerHTML=`<svg height="${h}" role="img" aria-label="Vagas ao longo do tempo: ${S.vac} às ${hh(NOW)}">
+     ${[0,100,200].map(v=>`<line x1="${L}" x2="${w-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join('')}
+     ${ticks.map(t=>`<text x="${X(t)}" y="${h-6}" text-anchor="middle">${hh(t)}</text>`).join('')}
+     ${gap?`<text x="${(X(GAP[0])+X(GAP[1]))/2}" y="${B-8}" text-anchor="middle">sem leitura</text>`:''}
+     ${seg}${cone}
+     <line class="cur" x1="${X(T)}" x2="${X(T)}" y1="${top}" y2="${B}" stroke="var(--ink)" stroke-width="1"/>
+     <circle cx="${X(T)}" cy="${Y(vac(T))}" r="6" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>
+     <text class="em" x="${X(T)}" y="${top-5}" text-anchor="middle">${T===NOW?'agora':hh(T)}</text></svg>`;
+    const svg=el.firstChild,at=e=>Math.round(Math.max(START,Math.min(END,x0+(e.clientX-svg.getBoundingClientRect().left-L)/(w-L-R)*(END-x0))));
+    svg.style.cursor=scrub?'ew-resize':'default';
+    el.onpointermove=e=>{const t=at(e);if(scrub&&e.buttons){tip();setT(Math.min(t,NOW));return}
+      tip(e,t>NOW?(S.enough?`<b>${hh(t)}</b><br>Previsão: ${Math.max(0,Math.round(S.vac-S.rate*(t-NOW)*1.6))} a ${Math.max(0,Math.round(S.vac-S.rate*(t-NOW)*.7))} vagas`:`<b>${hh(t)}</b><br>Sem previsão ainda`):gap&&t>GAP[0]&&t<GAP[1]?`<b>${hh(t)}</b><br>Sem leitura`:`<b>${hh(t)}</b><br>${vac(t)} vagas`)};
+    el.onpointerleave=()=>tip();if(scrub)el.onpointerdown=e=>{e.preventDefault();setT(Math.min(at(e),NOW))};
+  };
+  live.push(up);
+}
+/* ---------- peças ---------- */
+const segs=()=>`<div class="seg" role="group" aria-label="Camada do mapa">${[['vagas','Vagas'],['disputa','Regiões disputadas'],['chance','Chance de sair']].map(([k,n])=>`<button data-layer="${k}">${n}</button>`).join('')}</div>`;
+const stepper=()=>`<div class="step"><button data-g="-1" aria-label="Diminuir grupo">−</button><b data-f="group"></b><button data-g="1" aria-label="Aumentar grupo">+</button></div>`;
+const areaLine=()=>`<span class="small soft" data-f="area"></span>`;
+const bind=(k,f)=>live.push(()=>document.querySelectorAll(`[data-f=${k}]`).forEach(e=>{const h=f(stats(T));if(e.innerHTML!==h)e.innerHTML=h}));
+const ico=(b)=>`<svg viewBox="-12 -12 24 24">${b}</svg>`;
+const vagaI=f=>ico(`<rect x="-9" y="-9" width="18" height="18" rx="5" fill="${f}"/>`),occI=ico('<circle r="6" fill="var(--occ)"/>'),spI=ico('<rect x="-8" y="-8" width="16" height="16" rx="5" fill="none" stroke="var(--soft)" stroke-width="2"/>');
+function legend(){return(layer==='vagas'?`<span>${vagaI('var(--vaga)')}Vaga</span><span>${occI}Ocupado</span>`:layer==='disputa'?`<span>${vagaI('var(--h0)')}Pouca procura</span><span>${vagaI('var(--h2)')}</span><span>${vagaI('var(--h3)')}Muita procura</span><span>${ico('<circle r="6" fill="var(--soft)"/>')}Ocupado</span>`:`<span>${vagaI('var(--h1)')}Baixa</span><span>${vagaI('var(--h2)')}Média</span><span>${vagaI('var(--h3)')}Alta</span><span>${occI}Ocupado</span>`)+`<span>${spI}Especial</span><span>${ico('<rect x="-9" y="-9" width="18" height="18" rx="6" fill="none" stroke="var(--ink)" stroke-width="2.4"/>')}Melhor opção</span>`}
+const seatsTxt=w=>w.length===1?w[0].label:`${w[0].label} a ${w[w.length-1].label.split(' ')[1]}`;
+const optList=S=>S.o.best.length?S.o.best.map((o,i)=>`<li><b>${seatsTxt(o.w)}</b><span class="soft">${i?'alternativa':'mais central'}</span></li>`).join(''):'<li>Nenhuma opção com esse tamanho de grupo.</li>';
+const rateTxt=S=>!S.enough?'sem dados':`${Math.round(S.rate*60)} por hora`;
+const fore=S=>S.enough&&!S.hi?'lotada':S.enough?`${S.lo} a ${S.hi}`:'sem dados';
+const SIM='<span class="small soft" data-f="sim"></span>';
+function common(){
+  bind('title',S=>S.title);bind('why',S=>S.why);bind('vac',S=>S.vac);bind('tot',S=>S.total);bind('rate',rateTxt);bind('fore',fore);bind('legend',legend);bind('opts',optList);
+  bind('group',()=>group===1?'1 lugar':`${group} juntos`);bind('nopt',S=>`${S.o.n} ${S.o.n===1?'opção':'opções'}`);bind('conf',S=>S.enough?', confiança média':'');bind('sim',()=>SC==='acabando'?'Cenário simulado neste protótipo, incluindo a ocupação.':'Histórico simulado neste protótipo. A ocupação das 16:44 é real.');bind('special',S=>S.special);
+  bind('area',()=>area?`Área marcada: ${area.size} assentos. <button class="link" data-clear>Usar a sala inteira</button>`:'Arraste sobre o mapa para marcar sua área.');
+}
+/* ---------- variantes ---------- */
+const views={
+A(){app.innerHTML=`<div class="A"><div class="amb"></div>
+ <header><div><h2>Duna - Parte 3</h2><div class="small soft">Cinemark Salvador, sala 3, hoje às 17:50, legendado</div></div><button class="btn" data-stub>Parar monitoramento</button></header>
+ <div class="hall"><div class="screen"><div><h1 data-f="title"></h1><p data-f="why"></p></div></div><div class="beam"></div>
+ <div class="map"></div><div class="tools">${segs()}${stepper()}<span><b data-f="nopt"></b> ${areaLine()}</span></div><div class="legend" data-f="legend"></div></div>
+ <div class="foot"><div><div class="nums"><div><strong data-f="vac"></strong><span class="soft">vagas agora, de <span data-f="tot"></span></span></div><div><strong data-f="rate"></strong><span class="soft">ritmo de venda</span></div><div><strong data-f="fore"></strong><span class="soft">vagas previstas no início<span data-f="conf"></span></span></div></div>
+ <div><h2 style="font-size:17px;font-weight:600">Vagas ao longo do tempo</h2><div class="ch"></div>${SIM}</div></div></div></div>`;
+ mountMap(app.querySelector('.map'),{hall:true});mountChart(app.querySelector('.ch'))},
+B(){app.innerHTML=`<div class="B"><aside role="img" aria-label="Cartaz de Duna - Parte 3"></aside><main>
+ <div class="meta"><span>Duna - Parte 3, legendado</span><span>Cinemark Salvador, sala 3, hoje às 17:50</span></div>
+ <h1 data-f="title"></h1><p class="lead" data-f="lead"></p>
+ <section><div class="row"><h2>Onde ainda dá para sentar</h2>${segs()}</div><div class="map"></div><div class="legend" data-f="legend"></div>
+ <div class="pick"><div>${stepper()}<p class="small soft" style="margin-top:8px"><span data-f="nopt"></span> na sala ou área</p></div><div><ul class="opts" data-f="opts"></ul>${areaLine()}</div></div></section>
+ <section><div class="row"><h2>Como as vagas estão indo</h2></div><div class="ch"></div>${SIM}</section>
+ <section class="row"><span>Leituras a cada 2 min, a última às 16:44.</span><button class="link" data-stub>Parar monitoramento</button></section></main></div>`;
+ bind('lead',S=>`Restam <b>${S.vac} de ${S.total} vagas</b> e elas saem num ritmo de <b>${rateTxt(S)}</b>. ${S.why}`);
+ mountMap(app.querySelector('.map'),{});mountChart(app.querySelector('.ch'),{h:250})},
+C(){app.innerHTML=`<div class="C"><header><img src="${POSTER}" alt=""><div><h2>Duna - Parte 3</h2><div class="small soft">Cinemark Salvador, sala 3, hoje às 17:50</div></div><div class="say"><h1 data-f="title"></h1><div class="soft" data-f="why"></div></div></header>
+ <div class="time"><div class="top"><div class="clock" data-f="clock"></div><div class="kv"><strong data-f="vac"></strong><span class="small soft">vagas</span></div><div class="kv"><strong data-f="rate"></strong><span class="small soft">ritmo de venda</span></div><div class="kv"><strong data-f="fore"></strong><span class="small soft">previsão no início</span></div></div>
+ <div class="ch"></div><div class="ctl"><button class="play" data-play>Rever as vendas</button><input type="range" min="${START}" max="${NOW}" value="${T}" aria-label="Horário mostrado"><button class="link" data-now>Voltar para agora</button></div>${SIM}</div>
+ <div class="grid"><div><div class="bar">${segs()}</div><div class="map"></div><div class="legend" data-f="legend" style="margin-top:12px"></div></div>
+ <div class="side"><section><h2>Lugares para o grupo</h2>${stepper()}<p class="small soft" style="margin:8px 0" data-f="nopt"></p><ul class="opts" data-f="opts"></ul>${areaLine()}</section><section><h2>Últimas saídas</h2><ul class="opts" data-f="feed"></ul></section><section><button class="link" data-stub>Parar monitoramento</button></section></div></div></div>`;
+ bind('clock',()=>hh(T));
+ bind('feed',()=>{const m={};seats.filter(s=>s.sold>0&&s.sold<=T).forEach(s=>(m[s.sold]??=[]).push(s.label));const k=Object.keys(m).sort((a,b)=>b-a).slice(0,5);return k.length?k.map(t=>`<li><b>${m[t].slice(0,4).join(', ')}${m[t].length>4?` e mais ${m[t].length-4}`:''}</b><span class="soft">${hh(+t)}</span></li>`).join(''):'<li>Nenhuma desde o início.</li>'});
+ const r=app.querySelector('input[type=range]');r.oninput=()=>setT(+r.value);live.push(()=>r.value=T);
+ mountMap(app.querySelector('.map'),{});mountChart(app.querySelector('.ch'),{h:250,scrub:true})}};
+
+const app=document.getElementById('app'),tipE=document.getElementById('tip'),sw=document.getElementById('sw');
+function tip(e,h){if(!e){tipE.style.opacity=0;return}tipE.innerHTML=h;tipE.style.opacity=1;tipE.style.left=Math.min(e.clientX+14,innerWidth-tipE.offsetWidth-8)+'px';tipE.style.top=Math.max(8,e.clientY-tipE.offsetHeight-12)+'px'}
+function refresh(){live.forEach(f=>f());document.querySelectorAll('[data-layer]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.layer===layer))}
+function setT(t){T=t;refresh()}
+function stop(){clearInterval(timer);timer=null}
+function render(){stop();live=[];tip();document.body.dataset.v=V;build();views[V]();common();refresh();
+  sw.innerHTML=`<button data-sw="-1" aria-label="Variante anterior">←</button><b>${NAMES[V]}</b><button data-sw="1" aria-label="Próxima variante">→</button><select aria-label="Cenário">${[['espera','Sala real, 16:44'],['acabando','Simular: acabando'],['semdados','Simular: recém-iniciado']].map(([k,n])=>`<option value="${k}" ${k===SC?'selected':''}>${n}</option>`).join('')}</select>`;
+  sw.querySelector('select').onchange=e=>{SC=e.target.value;area=null;url();render()}}
+function url(){try{history.replaceState(null,'',`?variant=${V}&cenario=${SC}`)}catch{}}
+function go(d){const k=Object.keys(NAMES);V=k[(k.indexOf(V)+d+3)%3];url();render();scrollTo(0,0)}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.sw)go(+d.sw);else if(d.layer){layer=d.layer;refresh()}else if(d.g){group=Math.max(1,Math.min(6,group+ +d.g));refresh()}
+  else if('clear'in d){area=null;refresh()}else if('now'in d){stop();setT(NOW)}
+  else if('play'in d){stop();T=START;timer=setInterval(()=>{if(T>=NOW)return stop();setT(Math.min(NOW,T+2))},90)}
+  else if('stub'in d)b.textContent='No app, isto encerra as leituras'});
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
+addEventListener('resize',()=>refresh());
+render();
+</script>
+</body>
+</html>
