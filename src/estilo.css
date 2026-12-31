@@ -133,5 +133,18 @@ body.entrada{--fundo:#0e0709;--tinta:#fbeedd;--suave:#c9a9a0;--linha:#ffffff1a;-
  .palco{padding-top:88px;padding-inline:calc(var(--cortina) + 14px)}.telao{padding:32px 18px 20px;min-height:320px}.telao form{flex-direction:column}.telao p{font-size:16px}.ajuda ol{grid-template-columns:1fr;gap:14px}.poltronas{height:140px;width:calc(100% + 2*var(--cortina) + 28px);margin-inline:calc(-1*var(--cortina) - 14px)}
  .legal{padding:18px 18px 22px}.ingressos{padding:20px 14px 50px}.lista li{--canhoto:104px;gap:12px}
 }
+/* No celular a tela ocupa quase toda a largura e as cortinas só aparecem por trás dela. */
+@media(max-width:600px){
+ .palco{--cortina:44px;padding:64px 14px 0}
+ .sanefa{height:50px}.sanefa::before{background:linear-gradient(#1d0409cc,#0000 60%),repeating-linear-gradient(90deg,#52101c 0,#9c1f35 16px,#b93348 32.5px,#9c1f35 49px,#52101c 65px);mask-size:100% calc(100% - 17px),65px 18px}
+ .telao{z-index:1;min-height:0;padding:26px 18px 18px;box-shadow:0 0 0 6px #0b0507,0 0 50px 8px #ffd99a59}
+ .telao h1{font-size:clamp(34px,10.5vw,44px)}.telao p{margin-top:8px}.telao form{margin-top:18px}
+ .telao .erro{min-height:0}.telao .erro:empty{display:none}
+ .ajuda{margin-top:12px}.ajuda ol{gap:12px}.telao .ajuda p{margin-top:12px}
+ .poltronas{z-index:3;height:112px;width:calc(100% + 28px);margin:26px -14px 0}.sanefa{z-index:3}
+ .cortina{bottom:30px}.abrindo .cortina{animation-name:abrir-atras}
+ .lista li{--canhoto:104px;grid-template-columns:62px minmax(0,1fr) var(--canhoto)}.lista img,.lista li>span{width:62px}
+}
+@keyframes abrir-atras{0%{width:51%;z-index:2}99%{z-index:2}}
 @media(prefers-contrast:more){.com-cartaz .tom,.com-cartaz .ambiente{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

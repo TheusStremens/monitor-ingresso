@@ -74,7 +74,7 @@ function telaInicial() {
   document.title = 'Monitor de sessões';
   app.innerHTML = `<div class="inicio"><div class="palco ${estreia ? 'abrindo' : ''} ${lista.length ? '' : 'vazio'}">
     <section class="telao"><h1>Qual sessão?</h1><p>Cole o link da página de assentos do ${INGRESSO}.</p>
-     <form><input name="link" aria-label="Link da sessão" placeholder="https://checkout.ingresso.com/assentos?sessionId=…" autocomplete="off" required autofocus><button class="botao cheio">Monitorar</button></form><p class="erro" role="alert"></p>
+     <form><input name="link" aria-label="Link da sessão" placeholder="https://checkout.ingresso.com/assentos?sessionId=…" autocomplete="off" required ${matchMedia('(pointer:coarse)').matches ? '' : 'autofocus'}><button class="botao cheio">Monitorar</button></form><p class="erro" role="alert"></p>
      <details class="ajuda" ${lista.length ? '' : 'open'}><summary>Como conseguir o link</summary><ol>
       <li>Abra o ${INGRESSO} e escolha o filme.</li><li>Escolha o dia e clique no horário, no cinema que você quer.</li><li>Quando aparecer o mapa de assentos, copie o endereço do navegador e cole aqui.</li></ol>
       <p>Não precisa entrar na sua conta nem escolher assento.</p></details></section>
