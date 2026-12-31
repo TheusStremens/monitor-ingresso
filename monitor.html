@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<!-- Gerado por "npm run montar" a partir de src/. Não edite este arquivo direto. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sKs7TuGxbDI2dXoKWKTiBVT1UNuy9ML6cQ+CEBmG+Ko='; style-src 'unsafe-inline'; img-src data: https://ingresso-a.akamaihd.net; connect-src https://api.ingresso.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monitor de sessões</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d1612'/%3E%3Cpath d='M5 7h22l-2 7H7z' fill='%23f0934a'/%3E%3Cpath d='M7 19h5v5H7zM13.500 19h5v5h-5zM20 19h5v5h-5z' fill='%23e9d3bd'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--fundo:#140f0c;--tinta:#f8ede2;--suave:#bfaa99;--linha:#ffffff1f;--painel:#1d1612;--destaque:#f0934a;--sobre:#1a100a;
+ --vaga:#e9d3bd;--ocupado:#4b3d34;--h0:#3a2a20;--h1:#8a4a1f;--h2:#d97b35;--h3:#ffc58f}
+/* Com cartaz, as cores viram cinzas de mesma claridade e o .tom devolve a cor. O ingresso.com não deixa o código
+   ler a imagem, então quem tinge é o navegador. O contraste é testado em testes/cores.test.js. */
+body.com-cartaz{--fundo:#0f0f0f;--tinta:#eeeeee;--suave:#c6c6c6;--painel:#171717;--destaque:#b0b0b0;--sobre:#111111;
+ --vaga:#e9e9e9;--ocupado:#525252;--h0:#2d2d2d;--h1:#585858;--h2:#878787;--h3:#e9e9e9}
+/* Um canvas de um pixel com o tom médio do cartaz (ver tingir em app.js), esticado sobre a página. saturate reforça cartazes
+   apagados e contrast, por último, limita os fortes. overlay tinge pouco os fundos escuros e mais os destaques. */
+.tom{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:none;pointer-events:none;mix-blend-mode:overlay;filter:saturate(20) contrast(.5)}
+.com-cartaz .tom{display:block}
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+body{position:relative;margin:0;min-height:100vh;background:var(--fundo);color:var(--tinta);font:400 16px/1.5 "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif}
+h1,h2,p,ul{margin:0;padding:0}
+h2{font-size:18px;font-weight:600}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--destaque);outline-offset:2px}
+.suave{color:var(--suave)}.menor{font-size:14px}
+.botao{border:1px solid var(--linha);border-radius:11px;padding:8px 15px;font-size:14px;white-space:nowrap}
+.botao:hover{border-color:var(--suave)}
+.cheio{background:var(--destaque);color:var(--sobre);border-color:transparent;font-weight:600}
+.texto{padding:4px 0;text-decoration:underline;text-underline-offset:3px;font-size:14px;color:var(--suave)}
+.ambiente{position:absolute;inset:-80px 0 auto;height:760px;background:var(--poster,none) center 25%/cover;filter:blur(70px) saturate(1.4) brightness(.5);opacity:.34;mask-image:linear-gradient(#000 35%,transparent);pointer-events:none}
+main{position:relative}
+#falha{position:relative;z-index:2;padding:10px 36px;background:#5a2415;font-size:15px}
+#aviso{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;gap:20px;align-items:center;padding:12px 36px;background:var(--tinta);color:var(--fundo);font-weight:500}
+#aviso .texto{color:inherit}
+#aviso[hidden],#falha[hidden]{display:none}
+.notificacao{margin:10px 0 4px}
+.topo{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:16px 36px}
+.topo nav{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.sala{max-width:1080px;margin:0 auto;padding:0 24px}
+.tela{position:relative;z-index:2;margin:0 5%;min-height:210px;display:grid;place-items:center;text-align:center;padding:30px 48px 38px;color:#fff;background:linear-gradient(#1b0f08b8,#1b0f08b8),var(--poster,linear-gradient(#5b3a22,#3a2114)) center 32%/cover;clip-path:polygon(0 0,100% 0,96.5% 100%,3.5% 100%)}
+.com-cartaz .tela{background-image:linear-gradient(#0d0d0db8,#0d0d0db8),var(--poster)}
+.tela h1{font-size:clamp(38px,6.4vw,82px);line-height:1.02;font-weight:600;letter-spacing:-.025em;text-wrap:balance}
+.tela p{margin-top:12px;font-size:19px;max-width:34em;text-wrap:balance}
+.feixe{height:70px;margin:0 8% -58px;background:linear-gradient(color-mix(in srgb,var(--destaque) 38%,transparent),transparent);clip-path:polygon(0 0,100% 0,108% 100%,-8% 100%);filter:blur(7px)}
+.nome-tela{position:relative;margin:-12px 8.2% 6px;padding-top:9px;border-top:5px solid var(--tinta);border-radius:3px;text-align:center;font-size:14px;line-height:1.2;font-weight:600;letter-spacing:.32em;text-indent:.32em;text-transform:uppercase}
+.fundo-sala{text-align:center;font-size:13px;color:var(--suave);padding:2px 0 10px}
+.mapa{position:relative;max-width:830px;margin:0 auto}
+.mapa svg{display:block;width:100%;height:auto;max-height:640px;touch-action:pan-y;user-select:none;cursor:crosshair}
+.mapa text{fill:var(--suave);font-size:12px;text-anchor:middle;font-weight:500}
+.a rect,.a circle{transition:fill .5s,opacity .5s}
+.a .especial{fill:none;stroke:var(--suave);stroke-width:1.6}
+.a .anel{fill:none;stroke:var(--tinta);stroke-width:2.2}
+.a .pulso{fill:none;stroke:var(--destaque);stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center}
+.a.novo .pulso{animation:pulso 2.4s ease-out infinite}
+.a.fora{opacity:.25}
+@keyframes pulso{0%{opacity:.9;transform:scale(.7)}80%,100%{opacity:0;transform:scale(1.7)}}
+.laco{fill:var(--destaque);fill-opacity:.14;stroke:var(--destaque);stroke-dasharray:4 3}
+.replay{display:flex;align-items:center;gap:16px;max-width:760px;margin:4px auto 0}
+.replay input{flex:1;min-width:80px;accent-color:var(--destaque)}
+.replay b{min-width:3.2em;font-weight:600;font-size:20px;text-align:right}
+.controles{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px 28px;padding:18px 0 8px}
+.camadas{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:12px;background:#ffffff17}
+.camadas button{padding:7px 13px;border-radius:9px;font-size:14px;font-weight:500;white-space:nowrap}
+.camadas [aria-pressed=true]{background:var(--destaque);color:var(--sobre)}
+.passos{display:inline-flex;align-items:center;gap:6px}
+.passos button{width:34px;height:34px;border-radius:10px;background:#ffffff1c;font-size:18px;line-height:1}
+.passos b{min-width:84px;text-align:center;font-weight:600}
+.legenda{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;font-size:13px;color:var(--suave);padding:8px 0 6px}
+.legenda span{display:inline-flex;align-items:center;gap:6px}
+.legenda svg{width:16px;height:16px;flex:none}
+.area{text-align:center;padding-bottom:32px}
+.pe{border-top:1px solid var(--linha);background:var(--painel)}
+.pe>div{max-width:1180px;margin:0 auto;padding:32px 36px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:44px}
+.numeros div{padding-bottom:18px}
+.numeros strong{display:block;font-size:34px;font-weight:600;line-height:1.1}
+.campo{display:inline-block;width:76px;padding:6px 10px;margin:0 4px;border-radius:9px;border:1px solid var(--linha);background:var(--fundo)}
+.avisos{margin-top:22px;padding-top:18px;border-top:1px solid var(--linha);display:grid;gap:4px}
+.grafico svg{display:block;width:100%;overflow:visible}
+.grafico text{font-size:12px;fill:var(--suave)}
+.grafico .forte{fill:var(--tinta);font-weight:600;font-size:13px}
+#dica{position:fixed;z-index:9;pointer-events:none;padding:7px 11px;border-radius:9px;background:var(--tinta);color:var(--fundo);font-size:13px;line-height:1.35;opacity:0;transition:opacity .12s;max-width:240px}
+/* ---------- entrada: a sala de cinema ---------- */
+body.entrada{--fundo:#0e0709;--tinta:#fbeedd;--suave:#c9a9a0;--linha:#ffffff1a;--ingresso:#2b1118;--ouro:#f0c069;--destaque:#f0c069;
+ --luz:#fff4dd;--sombra:#f0dab4;--letra:#2a0d13;--letrasuave:#6a3a35;--veludo:#9c1b31;--erro:#a3122a}
+.entrada .ambiente{display:none}
+.palco{--cortina:clamp(26px,15vw,230px);position:relative;overflow:hidden;padding:104px calc(var(--cortina) + 20px) 0;background:radial-gradient(ellipse 62% 74% at 50% 42%,#6b2a2c,#34131a 52%,#12080b)}
+.palco.vazio{min-height:100vh;display:flex;flex-direction:column}
+.vazio .telao{width:100%;margin-block:auto}
+.cortina{position:absolute;top:0;left:0;bottom:46px;width:var(--cortina);filter:drop-shadow(8px 0 18px #0009);
+ background:linear-gradient(#0000 55%,#0a0305b0),linear-gradient(90deg,#1a0408b0,#0000 45%,#ffb98a1f 92%,#0000),
+  repeating-linear-gradient(90deg,#4c0a17 0,#8c182c 13px,#b32a40 20px,#7d1427 29px,#3c0711 41px,#4c0a17 46px)}
+.cortina.direita{left:auto;right:0;transform:scaleX(-1)}
+.sanefa{position:absolute;inset:0 0 auto;height:74px;filter:drop-shadow(0 8px 12px #000a)}
+.sanefa::before{content:"";position:absolute;inset:0;background:linear-gradient(#1d0409cc,#0000 60%),repeating-linear-gradient(90deg,#52101c 0,#9c1f35 24px,#b93348 48px,#9c1f35 72px,#52101c 96px);
+ mask:linear-gradient(#000 0 0) top/100% calc(100% - 25px) no-repeat,radial-gradient(ellipse 50% 100% at 50% 0,#000 97%,#0000) 0 100%/96px 26px repeat-x}
+.telao{position:relative;max-width:780px;min-height:350px;margin:0 auto;padding:44px 40px 30px;display:grid;align-content:center;justify-items:center;text-align:center;color:var(--letra);
+ background:radial-gradient(ellipse 75% 80% at 50% 40%,var(--luz),var(--sombra));border-radius:3px;box-shadow:0 0 0 9px #0b0507,0 0 90px 12px #ffd99a59,0 0 260px 40px #ffb8703d}
+.telao h1{font-size:clamp(38px,5.6vw,70px);line-height:1.02;font-weight:650;letter-spacing:-.03em;text-wrap:balance}
+.telao p{margin-top:12px;font-size:18px;color:var(--letrasuave);text-wrap:balance}
+.telao form{display:flex;gap:10px;margin-top:26px;width:min(620px,100%)}
+.telao input{flex:1;min-width:0;padding:13px 16px;border-radius:10px;border:1.5px solid #8a5a4c;background:#fffdf8;color:var(--letra);caret-color:var(--veludo)}
+.telao input::placeholder{color:#80605a;opacity:1}
+.telao .cheio{padding:13px 24px;border-radius:10px;font-size:16px;background:var(--veludo);color:var(--luz)}
+.telao .cheio:hover{background:#821327}
+.telao :focus-visible{outline-color:var(--veludo)}
+.telao .erro{min-height:1.5em;font-size:16px;font-weight:500;color:var(--erro)}
+.poltronas{position:relative;display:block;width:calc(100% + 2*var(--cortina) + 40px);height:max(200px,12.5vw);flex:none;margin:34px calc(-1*var(--cortina) - 20px) 0}
+.ingressos{max-width:1000px;margin:0 auto;padding:26px 24px 70px}
+.ingressos h2{font-size:22px;margin-bottom:16px}
+.lista{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:16px}
+/* O canhoto fica depois do picote; os furos são recortes na borda. */
+.lista li{--canhoto:118px;position:relative;display:grid;grid-template-columns:74px minmax(0,1fr) var(--canhoto);align-items:center;gap:16px;min-height:108px;background:var(--ingresso);border-radius:10px;overflow:hidden;
+ mask:radial-gradient(circle 9px at calc(100% - var(--canhoto)) 0,#0000 97%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at calc(100% - var(--canhoto)) 100%,#0000 97%,#000) bottom/100% 51% no-repeat}
+.lista img,.lista li>span{position:absolute;inset:0 auto 0 0;width:74px;height:100%;object-fit:cover;background:#7d1427}
+.lista a{color:inherit;text-decoration:none;padding:12px 0;grid-column:2}
+.lista a:hover b{text-decoration:underline;text-underline-offset:3px}
+.lista b{display:block;font-weight:600;font-size:17px;line-height:1.25;margin-bottom:3px}
+.canhoto{grid-column:3;align-self:stretch;display:grid;align-content:center;justify-items:center;gap:4px;border-left:2px dashed #ffffff2e;margin:12px 0;font-size:14px;color:var(--suave)}
+.canhoto .ativo{color:var(--ouro);font-weight:600}
+.abrindo .cortina{animation:abrir 1.3s cubic-bezier(.7,0,.2,1) backwards}
+@keyframes abrir{from{width:51%}}
+@media(max-width:820px){
+ .topo{padding:16px 18px;align-items:flex-start}.sala{padding:0 10px}.tela{margin:0;padding:24px 28px 30px;min-height:190px}.tela p{font-size:16px}
+ .pe>div{grid-template-columns:minmax(0,1fr);padding:24px 18px;gap:20px}.replay{flex-wrap:wrap}.replay [style*=hidden]{display:none}
+ .palco{padding-top:88px;padding-inline:calc(var(--cortina) + 14px)}.telao{padding:32px 18px 20px;min-height:320px}.telao form{flex-direction:column}.telao p{font-size:16px}.poltronas{height:140px;width:calc(100% + 2*var(--cortina) + 28px);margin-inline:calc(-1*var(--cortina) - 14px)}
+ .ingressos{padding:20px 14px 50px}.lista li{--canhoto:104px;gap:12px}
+}
+@media(prefers-contrast:more){.com-cartaz .tom,.com-cartaz .ambiente{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<div class="ambiente"></div>
+<canvas class="tom" aria-hidden="true"></canvas>
+<div id="falha" role="alert" hidden></div>
+<div id="aviso" role="alert" hidden><span></span><button class="texto" data-fechar-aviso>Fechar</button></div>
+<main id="app"></main>
+<div id="dica" role="status"></div>
+<script type="module">
+const $analise = (() => {
+// Regras do monitor. Usadas pelos avisos, pela tela e pelo replay.
+const MIN = 60_000;
+const JANELA = 45 * MIN;          // período usado para medir o ritmo
+const MINIMO = 15 * MIN;          // leituras necessárias antes de orientar
+const BURACO = 5 * MIN;           // intervalo a partir do qual faltou leitura
+const POUCAS_OPCOES = 3;
+
+function estadoEm(hist, t) {
+  const estado = new Map();
+  for (const [quando, id, valor] of hist.mudancas) {
+    if (quando > t) break;
+    estado.set(id, valor);
+  }
+  return estado;
+}
+
+/** Quando cada assento hoje ocupado foi vendido; 0 = antes do monitoramento. */
+function vendidoEm(hist, t) {
+  const inicio = hist.leituras[0], vendas = new Map();
+  for (const [quando, id, valor] of hist.mudancas) {
+    if (quando > t) break;
+    if (valor === 'ocupado') vendas.set(id, quando === inicio ? 0 : quando);
+    else vendas.delete(id);
+  }
+  return vendas;
+}
+
+const contar = (assentos, estado, valor) => assentos.reduce((n, a) => n + (estado.get(a.id) === valor), 0);
+
+function selecionar(hist, area) {
+  const marcada = area?.length ? new Set(area) : null;
+  return hist.assentos.filter(a => a.tipo === 'comum' && (!marcada || marcada.has(a.id)));
+}
+
+function vendasEntre(hist, assentos, de, ate) {
+  return Math.max(0, contar(assentos, estadoEm(hist, ate), 'ocupado') - contar(assentos, estadoEm(hist, de), 'ocupado'));
+}
+
+/** Centralidade de 0 a 1: meio da fileira e um pouco atrás do meio da sala. */
+function centralidade(hist) {
+  const comuns = hist.assentos.filter(a => a.tipo === 'comum');
+  const limites = campo => { const v = comuns.map(a => a[campo]); return [Math.min(...v), Math.max(...v)]; };
+  const [c0, c1] = limites('coluna'), [l0, l1] = limites('linha');
+  // No ingresso.com a tela fica depois da última linha, então linha menor = mais ao fundo.
+  const meioC = (c0 + c1) / 2, meioL = l0 + (l1 - l0) * .38;
+  const largura = Math.max(1, (c1 - c0) * .3), altura = Math.max(1, (l1 - l0) * .28);
+  return a => 1 / (1 + ((a.coluna - meioC) / largura) ** 2 + ((a.linha - meioL) / altura) ** 2);
+}
+
+function opcoesPara(hist, vagas, grupo) {
+  const nota = centralidade(hist), fileiras = new Map(), todas = [];
+  for (const a of vagas) fileiras.set(a.linha, [...(fileiras.get(a.linha) ?? []), a]);
+  for (const fileira of fileiras.values()) {
+    fileira.sort((a, b) => a.coluna - b.coluna);
+    for (let i = 0; i + grupo <= fileira.length; i++) {
+      const lugares = fileira.slice(i, i + grupo);
+      if (lugares.at(-1).coluna - lugares[0].coluna === grupo - 1)
+        todas.push({ lugares, nota: lugares.reduce((n, a) => n + nota(a), 0) });
+    }
+  }
+  todas.sort((a, b) => b.nota - a.nota);
+  const melhores = [], usados = new Set();
+  for (const { lugares } of todas) {
+    if (melhores.length === 3) break;
+    if (lugares.some(a => usados.has(a.id))) continue;
+    lugares.forEach(a => usados.add(a.id));
+    melhores.push(lugares);
+  }
+  return { quantas: todas.length, melhores };
+}
+
+const hora = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+
+function orientar({ t, fim, vagas, total, previsao, acaba, opcoes, grupo, area, decorrido }) {
+  const onde = area?.length ? ' na sua área' : '';
+  if (t >= fim) return { titulo: 'A sessão começou', motivo: `O monitoramento terminou com ${plural(vagas, 'vaga', 'vagas')}${onde}.`, nivel: 'fim' };
+  if (!opcoes.quantas) return { titulo: grupo > 1 ? 'Sem lugares juntos' : 'Sem vagas', motivo: grupo > 1 ? `Não há ${grupo} vagas vizinhas${onde}.` : `Não há nenhuma vaga${onde}.`, nivel: 'urgente' };
+  if (opcoes.quantas <= POUCAS_OPCOES) return { titulo: 'Compre logo', motivo: `${opcoes.quantas === 1 ? 'Resta só 1 opção' : `Restam só ${opcoes.quantas} opções`} para ${plural(grupo, 'pessoa', 'pessoas')}${onde}.`, nivel: 'urgente' };
+  if (!previsao) return { titulo: 'Ainda sem dados', motivo: `Monitorando há ${Math.floor(decorrido / MIN)} min. A orientação aparece depois de 15 min de leituras.`, nivel: 'espera' };
+  if (previsao.min <= total * .1) {
+    const motivo = !acaba ? `No ritmo atual, devem restar só ${previsao.min} a ${previsao.max} vagas${onde}.`
+      : acaba.ate <= fim ? `No ritmo atual, as vagas${onde} acabam entre ${hora(acaba.de)} e ${hora(acaba.ate)}.`
+        : `No ritmo atual, as vagas${onde} podem acabar a partir das ${hora(acaba.de)}.`;
+    return { titulo: 'Compre logo', motivo, nivel: 'urgente' };
+  }
+  const faixa = previsao.min === previsao.max ? previsao.min : `${previsao.min} a ${previsao.max}`;
+  return { titulo: 'Pode esperar', motivo: `No ritmo atual, a sessão deve começar com ${faixa} vagas${onde}.`, nivel: 'calmo' };
+}
+
+/** Tudo o que a tela e os avisos precisam saber sobre o instante t. */
+function analisar(hist, { t, fim, grupo = 1, area = null }) {
+  const estado = estadoEm(hist, t);
+  const assentos = selecionar(hist, area).filter(a => estado.get(a.id) !== 'bloqueado');
+  const livres = assentos.filter(a => estado.get(a.id) === 'livre');
+  const vagas = livres.length, total = assentos.length;
+
+  const lidas = hist.leituras.filter(x => x <= t);
+  const primeira = lidas[0] ?? t, decorrido = t - primeira;
+  const de = Math.max(primeira, t - JANELA), minutos = (t - de) / MIN;
+  const vendas = vendasEntre(hist, assentos, de, t);
+  const ritmo = minutos ? vendas / minutos : 0;
+
+  let previsao = null, acaba = null;
+  if (decorrido >= MINIMO && lidas.length >= 5 && t < fim) {
+    // Poucas vendas = faixa larga. O teto é maior porque a procura costuma subir perto do início.
+    const folga = 1.3 * Math.sqrt(vendas), restante = (fim - t) / MIN;
+    const lento = Math.max(0, vendas - folga) / minutos, rapido = (vendas + folga + 1) / minutos * 1.5;
+    const sobra = r => Math.max(0, Math.round(vagas - r * restante));
+    previsao = { min: sobra(rapido), max: sobra(lento), confianca: vendas >= 15 && minutos >= 40 ? 'alta' : vendas >= 5 ? 'média' : 'baixa' };
+    const zera = r => r ? t + vagas / r * MIN : Infinity;
+    if (zera(rapido) < fim) acaba = { de: zera(rapido), ate: zera(lento) };
+  }
+
+  const corte = t - 15 * MIN, recentes = vendasEntre(hist, assentos, Math.max(primeira, corte), t);
+  const antesDe = Math.max(primeira, corte - JANELA), antes = corte > antesDe ? vendasEntre(hist, assentos, antesDe, corte) / (corte - antesDe) : 0;
+  const disparou = decorrido >= 30 * MIN && recentes >= 5 && recentes / (15 * MIN) >= 2 * antes;
+
+  const opcoes = opcoesPara(hist, livres, grupo);
+  return {
+    vagas, total, porHora: Math.round(ritmo * 60), previsao, acaba, opcoes, disparou,
+    temRitmo: decorrido >= MINIMO,
+    especiaisLivres: contar(hist.assentos.filter(a => a.tipo !== 'comum'), estado, 'livre'),
+    orientacao: orientar({ t, fim, vagas, total, previsao, acaba, opcoes, grupo, area, decorrido }),
+  };
+}
+
+/** De 0 a 1: onde há mais ocupação, com peso maior para o vendido na última hora. */
+function regioesDisputadas(hist, t) {
+  const vendas = vendidoEm(hist, t), comuns = selecionar(hist), bruto = new Map();
+  for (const a of comuns) {
+    let peso = 0, soma = 0;
+    for (const b of comuns) {
+      const p = Math.exp(-((b.coluna - a.coluna) ** 2 + 1.4 * (b.linha - a.linha) ** 2) / 4);
+      peso += p;
+      if (vendas.has(b.id)) soma += p * (vendas.get(b.id) > t - 60 * MIN ? 1.6 : 1);
+    }
+    bruto.set(a.id, soma / peso);
+  }
+  const min = Math.min(...bruto.values()), max = Math.max(...bruto.values());
+  for (const [id, v] of bruto) bruto.set(id, max > min ? (v - min) / (max - min) : 0);
+  return bruto;
+}
+
+/** Só para vagas: 1 baixa, 2 média, 3 alta. É relativo à própria sala, não uma probabilidade. */
+function chanceDeSair(hist, t) {
+  const estado = estadoEm(hist, t), calor = regioesDisputadas(hist, t), nota = centralidade(hist);
+  const ordem = selecionar(hist).filter(a => estado.get(a.id) === 'livre')
+    .map(a => [a.id, nota(a) * .55 + calor.get(a.id) * .45]).sort((a, b) => b[1] - a[1]);
+  return new Map(ordem.map(([id], i) => [id, i < ordem.length * .2 ? 3 : i < ordem.length * .5 ? 2 : 1]));
+}
+
+function serieDeVagas(hist, area = null) {
+  const ids = new Set(selecionar(hist, area).map(a => a.id)), livres = new Set();
+  let i = 0;
+  return hist.leituras.map(t => {
+    for (; i < hist.mudancas.length && hist.mudancas[i][0] <= t; i++) {
+      const [, id, valor] = hist.mudancas[i];
+      if (ids.has(id)) valor === 'livre' ? livres.add(id) : livres.delete(id);
+    }
+    return { t, vagas: livres.size };
+  });
+}
+
+function trechos(serie) {
+  const partes = [];
+  serie.forEach((p, i) => i && p.t - serie[i - 1].t <= BURACO ? partes.at(-1).push(p) : partes.push([p]));
+  return partes;
+}
+
+/** Cada cinema escreve de um jeito: "B 13" ou "B13". */
+function partesDoRotulo(rotulo) {
+  const [, fileira, numero] = /^(.*?)\s*(\d*)$/.exec(rotulo.trim());
+  return { fileira, numero };
+}
+
+/** Assentos agrupados pela linha do mapa, com a letra da fileira. */
+function fileirasDe(assentos) {
+  const linhas = new Map();
+  for (const a of assentos) linhas.set(a.linha, [...(linhas.get(a.linha) ?? []), a]);
+  return [...linhas].map(([linha, lista]) => ({ linha, nome: partesDoRotulo(lista[0].rotulo).fileira, assentos: lista }));
+}
+
+/** "F 5 a 7" */
+function nomeDosLugares(lugares) {
+  const o = lugares.map(a => partesDoRotulo(a.rotulo)).sort((a, b) => a.numero - b.numero), numeros = o.map(p => p.numero);
+  const faixa = numeros.length === 1 ? numeros[0] : `${numeros[0]} ${numeros.length === 2 ? 'e' : 'a'} ${numeros.at(-1)}`;
+  return `${o[0].fileira} ${faixa}`.trim();
+}
+
+return { estadoEm, vendidoEm, analisar, regioesDisputadas, chanceDeSair, serieDeVagas, trechos, fileirasDe, nomeDosLugares };
+})();
+
+const $ingresso = (() => {
+// Leitura do ingresso.com. A API não é documentada: se o site mudar, o conserto é aqui.
+// Só este endereço aceita leitura por uma página aberta como arquivo.
+const API = 'https://api.ingresso.com/v1';
+const ESPECIAIS = { Disability: 'cadeirante', Companion: 'acompanhante', Obese: 'obeso', ReducedMobility: 'mobilidade reduzida' };
+const ESTADOS = { Available: 'livre', Reserved: 'reservado', Occupied: 'ocupado' };
+
+/** Pôster só do servidor de imagens do ingresso.com; qualquer outro endereço é descartado. */
+const posterSeguro = u => typeof u === 'string' && /^https:\/\/ingresso-a\.akamaihd\.net\/[\w./%-]+$/.test(u) ? u : null;
+
+function idDoLink(texto) {
+  const t = String(texto ?? '').trim();
+  if (/^\d{1,15}$/.test(t)) return t;
+  try {
+    const url = new URL(t), id = url.searchParams.get('sessionId');
+    if (/(^|\.)ingresso\.com$/.test(url.hostname) && /^\d{1,15}$/.test(id)) return id;
+  } catch { /* não é um link */ }
+  throw new Error('Cole o link da página de assentos do ingresso.com, aquele que tem "sessionId".');
+}
+
+async function pedir(url, fetch) {
+  let r;
+  try { r = await fetch(url, { signal: AbortSignal.timeout(15_000), headers: { accept: 'application/json' } }); }
+  catch { throw new Error('Não consegui falar com o ingresso.com. Confira a internet; se ela estiver boa, a sessão pode ter saído do ar.'); }
+  if (!r.ok) {
+    const segundos = Number(r.headers.get('retry-after'));
+    throw Object.assign(new Error(`O ingresso.com respondeu com erro ${r.status}.`), { status: r.status, esperar: segundos > 0 ? segundos * 1000 : undefined });
+  }
+  try { return JSON.parse(await r.text()); } catch { throw formato(); }
+}
+const formato = () => new Error('O ingresso.com respondeu em um formato inesperado. O site pode ter mudado.');
+
+async function buscarSessao(id, fetch = globalThis.fetch) {
+  let s;
+  try { s = await pedir(`${API}/sessions/${id}`, fetch); }
+  catch (e) { if (e.status === 404) e.message = 'O ingresso.com não encontrou essa sessão. Ela pode já ter saído do ar.'; throw e; }
+  if (s?.hasSeatSelection === false) throw new Error('Essa sessão não tem lugar marcado, então não há mapa para acompanhar.');
+  const inicio = Date.parse(s?.localDate), secao = s?.sections?.[0]?.id, imagens = s?.images ?? [];
+  if (!inicio || !secao) throw formato();
+  return {
+    id, secao: String(secao), filme: s.event?.name ?? 'Sessão', cinema: s.theatre?.name ?? '', cidade: s.theatre?.address?.city ?? '',
+    sala: s.location?.name ?? '', tipo: [...(s.typeDescription ?? []), s.subtitles?.name].filter(Boolean).join(', '), inicio,
+    poster: posterSeguro((imagens.find(x => x.type === 'vertical') ?? imagens[0])?.url), aberta: s.released !== false && !s.blockMessage,
+  };
+}
+
+async function buscarAssentos(id, secao, fetch = globalThis.fetch) {
+  const r = await pedir(`${API}/sessions/${id}/sections/${secao}/seats`, fetch);
+  const assentos = (r?.lines ?? []).flatMap(l => l.seats ?? []);
+  if (!assentos.length || assentos.some(a => !a.id || !a.status || !Number.isFinite(a.line) || !Number.isFinite(a.column))) throw formato();
+  // O resto do app supõe a tela depois da última linha; quando ela vem antes, gira a sala.
+  const lado = r.stage?.upperLeft?.line < Math.min(...assentos.map(a => a.line)) ? -1 : 1;
+  return assentos.map(a => ({
+    id: String(a.id), rotulo: String(a.label).toUpperCase(), linha: a.line * lado, coluna: a.column * lado,
+    tipo: ESPECIAIS[a.type] ?? 'comum', estado: ESTADOS[a.status] ?? 'bloqueado',
+  }));
+}
+
+return { posterSeguro, idDoLink, buscarSessao, buscarAssentos };
+})();
+
+const $banco = (() => {
+// Guarda cada monitoramento no próprio navegador (localStorage).
+const PADRAO = { grupo: 2, area: null, limite: 30 };
+const PREFIXO = 'monitor:';
+
+const TIPOS = ['comum', 'cadeirante', 'acompanhante', 'obeso', 'mobilidade reduzida'];
+const ESTADOS = ['livre', 'reservado', 'ocupado', 'bloqueado'];
+const texto = x => typeof x === 'string', numero = Number.isFinite, nulo = x => x === null;
+const lista = (x, f) => Array.isArray(x) && x.every(f);
+
+/** Outros arquivos HTML do computador podem escrever no mesmo armazenamento, então nada lido dele é confiável. */
+function valido(m, id) {
+  const s = m?.sessao, c = m?.config;
+  return /^\d{1,15}$/.test(id) && m?.id === id && s?.id === id && numero(s.inicio)
+    && ['secao', 'filme', 'cinema', 'cidade', 'sala', 'tipo'].every(k => texto(s[k])) && (nulo(s.poster) || texto(s.poster))
+    && numero(m.iniciado) && (nulo(m.encerrado) || numero(m.encerrado)) && (nulo(m.motivo) || texto(m.motivo))
+    && Number.isInteger(c?.grupo) && (nulo(c.limite) || Number.isInteger(c.limite)) && (nulo(c.area) || lista(c.area, texto))
+    && lista(m.assentos, a => texto(a?.id) && texto(a.rotulo) && numero(a.linha) && numero(a.coluna) && TIPOS.includes(a.tipo)) && m.assentos.length > 0
+    && lista(m.leituras, numero) && lista(m.mudancas, x => Array.isArray(x) && numero(x[0]) && texto(x[1]) && ESTADOS.includes(x[2]));
+}
+
+function criarBanco(armazem) {
+  const ler = id => { try { const m = JSON.parse(armazem.getItem(PREFIXO + id)); return valido(m, id) ? m : null; } catch { return null; } };
+  const completo = id => { const m = ler(id); return m?.leituras.length ? m : null; };
+  const gravar = m => {
+    try { armazem.setItem(PREFIXO + m.id, JSON.stringify(m)); }
+    catch { throw new Error('O navegador não deixou salvar o histórico. Pode ser falta de espaço: apague monitoramentos antigos.'); }
+  };
+  const alterar = (id, f) => { const m = ler(id); if (m) { f(m); gravar(m); } };
+
+  return {
+    iniciar(sessao, assentos, t) {
+      const antes = ler(sessao.id);
+      gravar({
+        config: PADRAO, iniciado: t, leituras: [], mudancas: [], ...antes, id: sessao.id, sessao,
+        assentos: assentos.map(({ estado, ...planta }) => planta), encerrado: null, motivo: null,
+      });
+    },
+    gravarLeitura: (id, t, assentos) => alterar(id, m => {
+      const ultimos = new Map(m.mudancas.map(([, assento, estado]) => [assento, estado]));
+      m.leituras.push(t);
+      for (const a of assentos) if (ultimos.get(a.id) !== a.estado) m.mudancas.push([t, a.id, a.estado]);
+    }),
+    encerrar: (id, t, motivo) => alterar(id, m => { if (m.encerrado === null) Object.assign(m, { encerrado: t, motivo }); }),
+    configurar: (id, config) => alterar(id, m => { m.config = config; }),
+    apagar: id => armazem.removeItem(PREFIXO + id),
+    listar() {
+      const chaves = Array.from({ length: armazem.length }, (_, i) => armazem.key(i)).filter(k => k.startsWith(PREFIXO));
+      return chaves.map(k => completo(k.slice(PREFIXO.length))).filter(Boolean).sort((a, b) => b.iniciado - a.iniciado);
+    },
+    historico: completo,
+  };
+}
+
+return { PADRAO, criarBanco };
+})();
+
+const $vigia = (() => {
+const { analisar } = $analise;
+const { idDoLink } = $ingresso;
+
+const MIN = 60_000;
+const ESPERA_MAXIMA = 15 * MIN;
+const FALHAS_PARA_AVISAR = 3;
+const CONFERIR_VENDAS_A_CADA = 5;
+
+const agendarPadrao = (f, ms) => { const x = setTimeout(f, ms); return () => clearTimeout(x); };
+
+/** Mantém o ciclo de leituras de cada sessão monitorada. */
+function criarVigia({ banco, site, avisar, manterAcordado, agora = Date.now, agendar = agendarPadrao, aoMudar = () => {} }) {
+  const ativos = new Map();
+
+  const intervalo = (sessao, falhas, esperar) => {
+    const falta = sessao.inicio - agora(), base = falta <= 60 * MIN ? MIN : 2 * MIN;
+    const ms = falhas ? Math.max(Math.min(base * 2 ** falhas, ESPERA_MAXIMA), esperar ?? 0) : base;
+    return Math.max(0, Math.min(ms, falta));
+  };
+  const proxima = (id, esperar) => {
+    const m = ativos.get(id);
+    m.cancelar = agendar(() => ler(id, m), intervalo(m.sessao, m.falhas, esperar));
+  };
+
+  function ativar(id, sessao) {
+    const m = { sessao, falhas: 0, sumiu: 0, leituras: 0, erro: null, avisados: new Set() };
+    if (!ativos.size) manterAcordado(true);
+    ativos.set(id, m);
+    conferirAvisos(id, m, true); // o que já é verdade agora está na tela
+    return m;
+  }
+
+  function encerrar(id, motivo) {
+    const m = ativos.get(id);
+    if (!m) return;
+    m.cancelar?.();
+    ativos.delete(id);
+    banco.encerrar(id, Math.min(agora(), m.sessao.inicio), motivo);
+    if (!ativos.size) manterAcordado(false);
+    aoMudar(id);
+  }
+
+  /** Condições de aviso verdadeiras agora: chave -> texto. */
+  function condicoes(id) {
+    const h = banco.historico(id), { grupo, area, limite } = h.config, t = h.leituras.at(-1), fim = h.sessao.inicio;
+    const sala = analisar(h, { t, fim }), alvo = analisar(h, { t, fim, grupo, area }), c = new Map();
+    if (limite !== null && sala.vagas <= limite) c.set('limite', `Restam ${sala.vagas} vagas na sala.`);
+    if (alvo.opcoes.quantas <= 3) c.set('opcoes', alvo.orientacao.motivo);
+    if (sala.disparou) c.set('disparou', `O ritmo de venda disparou. Restam ${sala.vagas} vagas.`);
+    return c;
+  }
+  function conferirAvisos(id, m, silencioso = false) {
+    const c = condicoes(id);
+    for (const [chave, texto] of c) if (!m.avisados.has(chave) && !silencioso) avisar(m.sessao.filme, texto);
+    m.avisados = new Set(c.keys());
+  }
+
+  async function ler(id, m) {
+    if (agora() >= m.sessao.inicio) return encerrar(id, 'A sessão começou.');
+    let esperar;
+    try {
+      if (++m.leituras % CONFERIR_VENDAS_A_CADA === 0 && !(await site.buscarSessao(id)).aberta) {
+        if (ativos.get(id) === m) encerrar(id, 'O site encerrou as vendas.');
+        return;
+      }
+      const assentos = await site.buscarAssentos(id, m.sessao.secao);
+      if (ativos.get(id) !== m) return;
+      banco.gravarLeitura(id, agora(), assentos);
+      m.falhas = 0; m.sumiu = 0; m.erro = null;
+      conferirAvisos(id, m);
+    } catch (e) {
+      if (ativos.get(id) !== m) return;
+      m.falhas++; m.erro = e.message; esperar = e.esperar;
+      m.sumiu = e.status === 404 ? m.sumiu + 1 : 0;
+      if (m.sumiu >= 2) return encerrar(id, 'O site deixou de mostrar essa sessão.');
+      if (m.falhas === FALHAS_PARA_AVISAR) avisar(m.sessao.filme, 'O monitoramento está falhando. Vou continuar tentando, com mais intervalo.');
+    }
+    proxima(id, esperar);
+    aoMudar(id);
+  }
+
+  return {
+    async iniciar(link) {
+      const id = idDoLink(link);
+      if (ativos.has(id)) return id;
+      const sessao = await site.buscarSessao(id);
+      if (sessao.inicio <= agora()) throw new Error('Essa sessão já começou.');
+      if (sessao.aberta === false) throw new Error('O site já encerrou as vendas dessa sessão.');
+      const assentos = await site.buscarAssentos(id, sessao.secao);
+      if (ativos.has(id)) return id;
+      banco.iniciar(sessao, assentos, agora());
+      banco.gravarLeitura(id, agora(), assentos);
+      ativar(id, sessao);
+      proxima(id);
+      aoMudar(id);
+      return id;
+    },
+    parar: id => encerrar(id, 'Você parou o monitoramento.'),
+    configurar(id, mudancas) {
+      const h = banco.historico(id);
+      if (!h) throw new Error('Monitoramento não encontrado.');
+      const { grupo, area, limite } = { ...h.config, ...mudancas };
+      const inteiro = (n, min, max) => Number.isInteger(n) && n >= min && n <= max;
+      const ids = new Set(h.assentos.map(a => a.id));
+      if (!inteiro(grupo, 1, 10) || !(limite === null || inteiro(limite, 0, 2000)) || !(area === null || (Array.isArray(area) && area.every(x => ids.has(x)))))
+        throw new Error('Configuração inválida.');
+      banco.configurar(id, { grupo, area: area?.length ? area : null, limite });
+      const m = ativos.get(id);
+      if (m) conferirAvisos(id, m, true);
+      aoMudar(id);
+    },
+    apagar(id) { encerrar(id, 'Apagado.'); banco.apagar(id); aoMudar(id); },
+    ativo: id => ativos.has(id),
+    falha: id => ativos.get(id)?.erro ?? null,
+    /** Ao reabrir a página, continua o que estava em andamento. */
+    retomarAbertos() {
+      for (const { id, sessao, encerrado } of banco.listar()) {
+        if (encerrado !== null || ativos.has(id)) continue;
+        if (sessao.inicio <= agora()) { banco.encerrar(id, sessao.inicio, 'A sessão começou.'); continue; }
+        const m = ativar(id, sessao);
+        m.cancelar = agendar(() => ler(id, m), 0);
+      }
+    },
+  };
+}
+
+return { criarVigia };
+})();
+
+const $avisos = (() => {
+// Avisos do navegador: notificação, som e faixa na página.
+const permissao = () => globalThis.Notification?.permission ?? 'denied';
+let audio = null;
+
+/** O navegador só libera som depois de um clique; chamar em qualquer clique. */
+function liberarSom() {
+  try { audio ??= new AudioContext(); if (audio.state === 'suspended') audio.resume(); } catch { audio = null; }
+}
+
+function tocar() {
+  if (audio?.state !== 'running') return;
+  [660, 880].forEach((frequencia, i) => {
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * .18;
+    o.frequency.value = frequencia; o.connect(g).connect(audio.destination);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.2, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .4);
+    o.start(t); o.stop(t + .45);
+  });
+}
+
+function criarAvisos(mostrarNaPagina) {
+  return {
+    permissao,
+    pedir: async () => { try { await Notification.requestPermission(); } catch { /* navegador sem notificações */ } return permissao(); },
+    avisar(titulo, texto) {
+      mostrarNaPagina(`${titulo}: ${texto}`);
+      tocar();
+      if (permissao() !== 'granted') return;
+      try { const n = new Notification(titulo, { body: texto }); n.onclick = () => { window.focus(); n.close(); }; } catch { /* celular exige outro formato */ }
+    },
+  };
+}
+
+/** Enquanto houver monitoramento e a aba estiver à vista, o computador não dorme por inatividade. */
+function criarVigilia() {
+  let querer = false, trava = null;
+  const pedir = async () => {
+    if (!querer || document.visibilityState !== 'visible' || (trava && !trava.released)) return;
+    try { trava = await navigator.wakeLock.request('screen'); if (!querer) trava.release(); } catch { trava = null; }
+  };
+  document.addEventListener('visibilitychange', pedir);
+  return ligar => { querer = ligar; if (ligar) pedir(); else { trava?.release(); trava = null; } };
+}
+
+return { liberarSom, criarAvisos, criarVigilia };
+})();
+
+const $app = (() => {
+const { analisar, chanceDeSair, estadoEm, fileirasDe, nomeDosLugares, regioesDisputadas, serieDeVagas, trechos, vendidoEm } = $analise;
+const { criarAvisos, criarVigilia, liberarSom } = $avisos;
+const { criarBanco } = $banco;
+const ingresso = $ingresso;
+const { criarVigia } = $vigia;
+
+const MIN = 60_000, $ = s => document.querySelector(s), app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const hora = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const dia = t => new Date(t).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' });
+const quando = t => `${new Date(t).toDateString() === new Date().toDateString() ? 'hoje' : dia(t)} às ${hora(t)}`;
+const { posterSeguro } = ingresso;
+
+let h = null;                 // histórico aberto
+let T = null;                 // instante revisto; null = agora
+let camada = 'vagas', partes = [], tocando = null;
+
+let bloqueado = false;        // o monitor já está aberto em outra aba
+
+const avisos = criarAvisos(texto => { $('#aviso span').textContent = texto; $('#aviso').hidden = false; });
+const banco = criarBanco(localStorage);
+const vigia = criarVigia({ banco, site: ingresso, avisar: avisos.avisar, manterAcordado: criarVigilia(), aoMudar: atualizar });
+const abrirHistorico = id => { const m = banco.historico(id); return m && { ...m, ativo: vigia.ativo(id), falha: vigia.falha(id) }; };
+const iniciar = link => { if (bloqueado) throw new Error('O monitor já está aberto em outra aba. Use aquela.'); return vigia.iniciar(link); };
+const fim = () => h.sessao.inicio;
+const agora = () => Date.now() >= fim() ? fim() : h.leituras.at(-1);
+const instante = () => T ?? agora();
+const analise = (t = instante(), alvo = true) => analisar(h, { t, fim: fim(), grupo: h.config.grupo, area: alvo ? h.config.area : null });
+
+/** Veste a página com o cartaz do filme. Só troca as cores depois que a imagem carrega; se ela falhar, fica a paleta padrão. */
+let cartaz = null;
+/** Desenha no .tom a cor média do cartaz, reduzindo pela metade até um pixel. Sobre cinza, fica só o tom, sem a claridade. */
+function tingir(imagem) {
+  const tom = $('.tom'), rascunho = document.createElement('canvas'), r = rascunho.getContext('2d');
+  rascunho.width = rascunho.height = 256;
+  r.imageSmoothingQuality = 'high'; r.globalCompositeOperation = 'copy';
+  r.drawImage(imagem, 0, 0, 256, 256);
+  for (let n = 256; n > 1; n /= 2) r.drawImage(rascunho, 0, 0, n, n, 0, 0, n / 2, n / 2);
+  tom.width = tom.height = 1;
+  const p = tom.getContext('2d');
+  p.fillStyle = '#808080'; p.fillRect(0, 0, 1, 1);
+  p.globalCompositeOperation = 'color'; p.drawImage(rascunho, 0, 0, 1, 1, 0, 0, 1, 1);
+}
+function vestir(url) {
+  if (url === cartaz) return;
+  cartaz = url;
+  document.body.classList.remove('com-cartaz'); document.body.style.removeProperty('--poster');
+  if (!url) return;
+  const imagem = new Image();
+  imagem.onload = () => { if (cartaz === url) { tingir(imagem); document.body.style.setProperty('--poster', `url("${url}")`); document.body.classList.add('com-cartaz'); } };
+  imagem.src = url;
+}
+
+/* ---------- início ---------- */
+/** Três fileiras vistas de trás, maiores e mais escuras perto de quem olha; a luz da tela pega só no topo dos encostos. */
+function poltronas() {
+  const fileira = (y, l, alt, cor, brilho, desvio) => {
+    const vao = l * .13, n = Math.ceil(1700 / (l + vao)) + 1, r = l * .3; let s = '';
+    for (let i = 0; i < n; i++) {
+      const x = 800 + (i - n / 2 + desvio) * (l + vao), topo = `M${x} ${y + alt}V${y + r}Q${x} ${y} ${x + r} ${y}H${x + l - r}Q${x + l} ${y} ${x + l} ${y + r}V${y + alt}`;
+      s += `<path d="${topo}Z" fill="${cor}"/><path d="${topo}" fill="none" stroke="url(#luz-tela)" stroke-width="2.5" opacity="${brilho}"/><rect x="${x + l}" y="${y + alt * .5}" width="${vao}" height="${alt}" rx="3" fill="#16070b"/>`;
+    }
+    return s;
+  };
+  return `<svg class="poltronas" viewBox="0 0 1600 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><radialGradient id="luz-tela" gradientUnits="userSpaceOnUse" cx="800" cy="0" r="760"><stop stop-color="#ffdcaa"/><stop offset=".55" stop-color="#d9694f" stop-opacity=".7"/><stop offset="1" stop-color="#7a1a2a" stop-opacity=".15"/></radialGradient><linearGradient id="chao" x2="0" y2="1"><stop stop-color="#0e0709" stop-opacity="0"/><stop offset="1" stop-color="#0e0709"/></linearGradient></defs>${fileira(8, 54, 80, '#741729', .9, 0)}${fileira(56, 74, 90, '#531020', .6, .5)}${fileira(112, 100, 100, '#330a14', .38, 0)}<rect y="120" width="1600" height="80" fill="url(#chao)"/></svg>`;
+}
+
+let estreia = true; // as cortinas só abrem na primeira vez
+function telaInicial() {
+  const lista = banco.listar();
+  vestir(null);
+  document.body.classList.add('entrada');
+  document.title = 'Monitor de sessões';
+  app.innerHTML = `<div class="inicio"><div class="palco ${estreia ? 'abrindo' : ''} ${lista.length ? '' : 'vazio'}">
+    <section class="telao"><h1>Qual sessão?</h1><p>Cole o link da página de assentos do ingresso.com.</p>
+     <form><input name="link" aria-label="Link da sessão" placeholder="https://checkout.ingresso.com/assentos?sessionId=…" autocomplete="off" required autofocus><button class="botao cheio">Monitorar</button></form><p class="erro" role="alert"></p></section>
+    <div class="cortina"></div><div class="cortina direita"></div><div class="sanefa"></div>${poltronas()}</div>
+   ${lista.length ? `<section class="ingressos"><h2>Suas sessões</h2><ul class="lista">${lista.map(m => `<li>${posterSeguro(m.sessao.poster) ? `<img src="${esc(m.sessao.poster)}" alt="">` : '<span></span>'}<a href="#${esc(m.id)}"><b>${esc(m.sessao.filme)}</b><span class="suave menor">${esc(m.sessao.cinema)}, ${esc(m.sessao.sala)}<br>${quando(m.sessao.inicio)}</span></a><div class="canhoto"><span class="${vigia.ativo(m.id) ? 'ativo' : ''}">${vigia.ativo(m.id) ? 'Monitorando' : 'Parado'}</span><button class="texto" data-apagar="${esc(m.id)}">Apagar</button></div></li>`).join('')}</ul></section>` : ''}</div>`;
+  estreia = false;
+  $('form').onsubmit = async e => {
+    e.preventDefault();
+    const b = $('form button'); b.disabled = true; b.textContent = 'Abrindo…'; $('.erro').textContent = '';
+    try { location.hash = await iniciar(e.target.link.value); }
+    catch (x) { $('.erro').textContent = x.message; b.disabled = false; b.textContent = 'Monitorar'; }
+  };
+}
+
+/* ---------- sessão ---------- */
+const icone = c => `<svg viewBox="-12 -12 24 24" aria-hidden="true">${c}</svg>`;
+const iVaga = f => icone(`<rect x="-9" y="-9" width="18" height="18" rx="5" fill="${f}"/>`), iOcupado = f => icone(`<circle r="6" fill="${f}"/>`);
+function legenda() {
+  const v = { vagas: `<span>${iVaga('var(--vaga)')}Vaga</span><span>${iOcupado('var(--ocupado)')}Ocupado</span>`,
+    disputa: `<span>${iVaga('var(--h0)')}Pouca procura</span><span>${iVaga('var(--h2)')}</span><span>${iVaga('var(--h3)')}Muita procura</span><span>${iOcupado('var(--suave)')}Ocupado</span>`,
+    chance: `<span>${iVaga('var(--h1)')}Baixa</span><span>${iVaga('var(--h2)')}Média</span><span>${iVaga('var(--h3)')}Alta</span><span>${iOcupado('var(--ocupado)')}Ocupado</span>` }[camada];
+  return `${v}<span>${icone('<path d="M-8 0a8 8 0 0 1 16 0z" fill="var(--suave)"/><circle r="8" fill="none" stroke="var(--suave)" stroke-width="2"/>')}Reservado</span><span>${icone('<rect x="-8" y="-8" width="16" height="16" rx="5" fill="none" stroke="var(--suave)" stroke-width="2"/>')}Especial</span><span>${icone('<rect x="-9" y="-9" width="18" height="18" rx="6" fill="none" stroke="var(--tinta)" stroke-width="2.6"/>')}Melhor opção</span>`;
+}
+function mensagem(a) {
+  if (T !== null) return [`Às ${hora(T)}`, `${a.vagas} vagas${a.temRitmo ? `, saindo ${a.porHora} por hora` : ''}.`];
+  if (!h.ativo && Date.now() < fim()) return ['Monitoramento parado', `${h.motivo ?? 'Ele está em outra aba.'} A última leitura foi às ${hora(h.leituras.at(-1))}, com ${a.vagas} vagas.`];
+  const ultima = h.leituras.at(-1);
+  if (Date.now() >= fim() && fim() - ultima > 5 * MIN) return [a.orientacao.titulo, `A última leitura foi às ${hora(ultima)}, com ${a.vagas} vagas. Depois disso a aba foi fechada, o computador dormiu ou o site parou de responder.`];
+  return [a.orientacao.titulo, a.orientacao.motivo];
+}
+const faixa = p => !p ? 'sem dados' : !p.max ? 'lotada' : p.min === p.max ? `${p.min}` : `${p.min} a ${p.max}`;
+
+const campos = {
+  titulo: a => esc(mensagem(a)[0]), motivo: a => esc(mensagem(a)[1]),
+  vagas: a => a.vagas, total: a => `vagas ${T === null && h.ativo ? 'agora' : `às ${hora(instante())}`}${h.config.area ? ' na sua área' : ''}, de ${a.total}`,
+  ritmo: a => a.temRitmo ? `${a.porHora} por hora` : 'sem dados', previsao: a => T === null && !h.ativo ? 'sem previsão' : faixa(a.previsao),
+  confianca: a => `vagas previstas no início${a.previsao && (h.ativo || T !== null) ? `, confiança ${a.previsao.confianca}` : ''}`,
+  especiais: a => `${a.especiaisLivres} assentos especiais livres, contados à parte.`,
+  grupo: () => h.config.grupo === 1 ? '1 lugar' : `${h.config.grupo} juntos`,
+  opcoes: a => a.opcoes.quantas ? `<b>${a.opcoes.quantas} ${a.opcoes.quantas === 1 ? 'opção' : 'opções'}</b>, a mais central é ${esc(nomeDosLugares(a.opcoes.melhores[0]))}` : '<b>Nenhuma opção</b>',
+  area: () => h.config.area ? `Área marcada: ${h.config.area.length} assentos. <button class="texto" data-sala-inteira>Usar a sala inteira</button>` : 'Arraste sobre os assentos para marcar sua área.',
+  legenda, relogio: () => hora(instante()),
+  leitura: () => h.ativo ? `Última leitura às ${hora(h.leituras.at(-1))}.` : h.encerrado ? `Encerrado às ${hora(h.encerrado)}. ${esc(h.motivo)}` : '',
+  notificacao: () => ({ granted: '<button class="botao" data-testar>Testar aviso</button>', default: '<button class="botao cheio" data-notificar>Ativar notificações</button>' })[avisos.permissao()] ?? '<span class="menor suave">As notificações estão bloqueadas neste navegador. Os avisos tocam um som e aparecem no topo da página.</span> <button class="botao" data-testar>Testar aviso</button>',
+};
+
+function telaSessao() {
+  const s = h.sessao;
+  document.body.classList.remove('entrada'); estreia = false;
+  vestir(posterSeguro(s.poster));
+  app.innerHTML = `<header class="topo"><div><h2>${esc(s.filme)}</h2><div class="menor suave">${[s.cinema, s.sala, quando(s.inicio), s.tipo].filter(Boolean).map(esc).join(', ')}</div></div>
+    <nav><a class="botao" style="color:inherit;text-decoration:none" href="#">Outras sessões</a>${h.ativo ? '<button class="botao" data-parar>Parar monitoramento</button>' : Date.now() < s.inicio ? '<button class="botao cheio" data-retomar>Retomar</button>' : ''}</nav></header>
+   <div class="sala"><div class="tela" aria-live="polite"><div><h1 data-f="titulo"></h1><p data-f="motivo"></p></div></div><div class="feixe"></div><div class="nome-tela">Tela</div>
+    <div class="mapa"></div><div class="fundo-sala">Fundo da sala</div>
+    <div class="replay"><button class="botao" data-rever>Rever as vendas</button><input type="range" aria-label="Horário mostrado"><b data-f="relogio"></b><button class="texto" data-agora>Voltar para agora</button></div>
+    <div class="controles"><div class="camadas" role="group" aria-label="Camada do mapa">${[['vagas', 'Vagas'], ['disputa', 'Regiões disputadas'], ['chance', 'Chance de sair']].map(([k, n]) => `<button data-camada="${k}">${n}</button>`).join('')}</div>
+     <div class="passos"><button data-grupo="-1" aria-label="Diminuir grupo">−</button><b data-f="grupo"></b><button data-grupo="1" aria-label="Aumentar grupo">+</button></div><span data-f="opcoes"></span></div>
+    <div class="legenda" data-f="legenda"></div><div class="area menor suave" data-f="area"></div></div>
+   <div class="pe"><div><div><div class="numeros"><div><strong data-f="vagas"></strong><span class="suave" data-f="total"></span></div><div><strong data-f="ritmo"></strong><span class="suave">ritmo de venda</span></div><div><strong data-f="previsao"></strong><span class="suave" data-f="confianca"></span></div></div><span class="menor suave" data-f="especiais"></span></div>
+    <div><h2>Vagas ao longo do tempo</h2><div class="grafico"></div><div class="avisos"><label>Avisar quando restarem <input class="campo" type="number" min="0" max="2000" value="${esc(h.config.limite)}" data-limite> vagas ou menos na sala</label><span class="menor suave">Também aviso se o ritmo disparar, se sobrarem poucas opções para o grupo ou se o monitoramento falhar. <span data-f="leitura"></span></span><div class="notificacao" data-f="notificacao"></div><span class="menor suave">Para não perder leituras, deixe esta aba aberta e a tampa do notebook levantada.</span></div></div></div></div>`;
+  partes = [montarMapa($('.mapa')), montarGrafico($('.grafico')), montarReplay()];
+  desenhar();
+}
+
+function desenhar() {
+  if (!h) return;
+  const a = analise();
+  for (const e of document.querySelectorAll('[data-f]')) { const v = String(campos[e.dataset.f](a)); if (e.dataset.v !== v) { e.innerHTML = v; e.dataset.v = v; } }
+  for (const b of document.querySelectorAll('[data-camada]')) b.setAttribute('aria-pressed', b.dataset.camada === camada);
+  partes.forEach(f => f(a));
+  document.title = `${mensagem(a)[0]}, ${a.vagas} vagas`;
+  const f = $('#falha'); if (h.falha) f.textContent = `${h.falha} Vou continuar tentando.`; f.hidden = !h.falha;
+}
+
+const rampa = v => v < .5 ? `color-mix(in oklab,var(--h2) ${v * 200}%,var(--h0))` : `color-mix(in oklab,var(--h3) ${(v - .5) * 200}%,var(--h2))`;
+
+function montarMapa(el) {
+  const P = 34, A = h.assentos, faixaDe = c => { const v = A.map(a => a[c]); return [Math.min(...v), Math.max(...v)]; };
+  const [c0, c1] = faixaDe('coluna'), [l0, l1] = faixaDe('linha'), meio = (c0 + c1) / 2, metade = Math.max(1, (c1 - c0) / 2), linhas = Math.max(1, l1 - l0);
+  // Vista de quem está sentado: tela em cima, fileiras curvas e mais largas ao fundo.
+  const xy = ({ linha, coluna }) => { const r = l1 - linha, d = meio - coluna; return [d * P * (.82 + .18 * r / linhas), r * P * .98 - (d / metade) ** 2 * P * 1.7]; };
+  const pos = A.map(xy);
+  const letras = fileirasDe(A).flatMap(({ nome: k, linha, assentos }) => { const c = assentos.map(a => a.coluna); return [Math.min(...c) - 1.15, Math.max(...c) + 1.15].map(coluna => [k, ...xy({ linha, coluna })]); });
+  const xs = letras.map(l => l[1]), ys = [...letras.map(l => l[2]), ...pos.map(p => p[1])], x0 = Math.min(...xs) - 20, y0 = Math.min(...ys) - 22;
+  el.innerHTML = `<svg viewBox="${x0} ${y0} ${Math.max(...xs) + 20 - x0} ${Math.max(...ys) + 24 - y0}" role="img" aria-label="Mapa da sala">${letras.map(([k, x, y]) => `<text x="${x}" y="${y + 4}">${esc(k)}</text>`).join('')}
+   ${A.map((a, i) => `<g class="a" data-i="${i}" transform="translate(${pos[i].map(n => n.toFixed(1)).join(' ')})"><rect x="-16" y="-16" width="32" height="32" fill="transparent"/><circle class="pulso" r="13"/>${a.tipo === 'comum' ? '<rect class="v" x="-12" y="-12" width="24" height="24" rx="7"/>' : '<rect class="v especial" x="-10.5" y="-10.5" width="21" height="21" rx="6"/>'}<circle class="o" r="6.5"/><g class="r"><circle r="8" fill="none" stroke="var(--suave)" stroke-width="1.6"/><path d="M-8 0a8 8 0 0 1 16 0z" fill="var(--suave)"/></g><path class="x" d="M-6-6 6 6M6-6-6 6" stroke="var(--suave)" stroke-width="2"/><rect class="anel" x="-15" y="-15" width="30" height="30" rx="9"/></g>`).join('')}<rect class="laco" visibility="hidden"/></svg>`;
+  const svg = el.firstChild, laco = svg.querySelector('.laco'), gs = [...svg.querySelectorAll('.a')].map(g => ({ g, ...Object.fromEntries(['v', 'o', 'r', 'x', 'anel'].map(k => [k, g.querySelector(`.${k}`)])) }));
+
+  let origem = null;
+  const ponto = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return [p.x, p.y]; };
+  svg.onpointerdown = e => { if (e.pointerType !== 'touch' && !e.button) { origem = ponto(e); svg.setPointerCapture(e.pointerId); } };
+  svg.onpointercancel = () => { origem = null; laco.setAttribute('visibility', 'hidden'); };
+  svg.onpointerleave = () => dica();
+  svg.onpointermove = e => {
+    if (origem) {
+      const b = ponto(e), q = { x: Math.min(origem[0], b[0]), y: Math.min(origem[1], b[1]), width: Math.abs(origem[0] - b[0]), height: Math.abs(origem[1] - b[1]), visibility: 'visible' };
+      for (const k in q) laco.setAttribute(k, q[k]);
+      return dica();
+    }
+    const alvo = e.target.closest('.a'); if (!alvo) return dica();
+    const t = instante(), a = A[alvo.dataset.i], estado = estadoEm(h, t).get(a.id), venda = vendidoEm(h, t).get(a.id);
+    const tipo = a.tipo === 'comum' ? '' : `<br>Assento especial: ${esc(a.tipo)}`;
+    const texto = { livre: a.tipo === 'comum' ? 'Vaga' : 'Livre', reservado: 'Reservado, pode voltar a ficar livre', bloqueado: 'Bloqueado', ocupado: venda ? `Ocupado às ${hora(venda)}` : 'Já ocupado no início do monitoramento' }[estado];
+    dica(e, `<b>${esc(nomeDosLugares([a]))}</b><br>${texto}${tipo}${estado === 'livre' && !tipo ? `<br>Chance de sair: ${['', 'baixa', 'média', 'alta'][chanceDeSair(h, t).get(a.id)]}` : ''}`);
+  };
+  svg.onpointerup = e => {
+    laco.setAttribute('visibility', 'hidden');
+    if (!origem) return;
+    const [ax, ay] = origem, [bx, by] = ponto(e); origem = null;
+    if (Math.hypot(ax - bx, ay - by) < 20) return;
+    const dentro = A.filter((a, i) => { const [x, y] = pos[i]; return a.tipo === 'comum' && (x - ax) * (x - bx) <= 0 && (y - ay) * (y - by) <= 0; });
+    configurar({ area: dentro.length ? dentro.map(a => a.id) : null });
+  };
+  return a => {
+    const t = instante(), estado = estadoEm(h, t), vendas = vendidoEm(h, t), area = h.config.area && new Set(h.config.area);
+    const calor = camada === 'disputa' ? regioesDisputadas(h, t) : null, chance = camada === 'chance' ? chanceDeSair(h, t) : null;
+    const melhor = new Set((a.opcoes.melhores[0] ?? []).map(x => x.id));
+    gs.forEach((p, i) => {
+      const { id, tipo } = A[i], e = estado.get(id), comum = tipo === 'comum';
+      p.v.style.opacity = +(e === 'livre'); p.o.style.opacity = +(e === 'ocupado'); p.r.style.opacity = +(e === 'reservado'); p.x.style.opacity = +(e === 'bloqueado');
+      if (comum) p.v.style.fill = calor ? rampa(calor.get(id)) : chance?.has(id) ? `var(--h${chance.get(id)})` : 'var(--vaga)';
+      p.o.style.fill = calor && comum ? rampa(calor.get(id)) : 'var(--ocupado)';
+      p.anel.style.opacity = +melhor.has(id);
+      p.g.classList.toggle('novo', e === 'ocupado' && vendas.get(id) > t - 5 * MIN);
+      p.g.classList.toggle('fora', !!area && !area.has(id));
+    });
+  };
+}
+
+function montarGrafico(el) {
+  return () => {
+    const w = el.clientWidth, H = 230, L = 34, R = w < 500 ? 12 : 96, topo = 20, B = H - 26, fimT = fim(), t = instante(), ultima = agora();
+    const inicio = Math.min(h.leituras[0], ultima - 20 * MIN), serie = serieDeVagas(h, h.config.area), a = analise(ultima);
+    const passoY = [5, 10, 25, 50, 100, 200, 500].find(p => a.total / p <= 3) ?? 1000, maxY = Math.max(1, a.total);
+    const X = x => L + (x - inicio) / (fimT - inicio) * (w - L - R), Y = v => B - v / maxY * (B - topo);
+    const passoX = [10, 30, 60, 120, 240, 720, 1440, 2880, 10080].find(p => (fimT - inicio) / MIN / p <= (w < 600 ? 5 : 9)) ?? 43200;
+    const marcas = []; for (let x = fimT; x >= inicio; x -= passoX * MIN) marcas.push(x);
+    const partes = trechos(serie), valor = x => serie.findLast(p => p.t <= x)?.vagas ?? serie[0].vagas;
+    const linhas = partes.map((p, i) => {
+      const d = p.map((q, j) => `${j ? 'L' : 'M'}${X(q.t).toFixed(1)} ${Y(q.vagas).toFixed(1)}`).join('') + (p.length === 1 ? 'h.1' : ''), prox = partes[i + 1];
+      const vao = prox && X(prox[0].t) - X(p.at(-1).t) > 66 ? `<text x="${(X(prox[0].t) + X(p.at(-1).t)) / 2}" y="${B - 8}" text-anchor="middle">sem leitura</text>` : '';
+      return `<path d="${d}L${X(p.at(-1).t)} ${B}L${X(p[0].t)} ${B}Z" fill="var(--destaque)" opacity=".1"/><path d="${d}" fill="none" stroke="var(--destaque)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${vao}`;
+    }).join('');
+    const p = h.ativo && a.previsao, y = p && (Y(p.min) + Y(p.max)) / 2;
+    const cone = p ? `<path d="M${X(ultima)} ${Y(a.vagas)}L${X(fimT)} ${Y(p.max)}V${Y(p.min)}Z" fill="var(--destaque)" opacity=".28"/>${R > 50 ? `<text class="forte" x="${X(fimT) + 8}" y="${y}">${faixa(p)}</text><text x="${X(fimT) + 8}" y="${y + 16}">no início</text>` : ''}` : '';
+    const ticks = []; for (let v = 0; v <= maxY; v += passoY) ticks.push(v);
+    el.innerHTML = `<svg height="${H}" role="img" aria-label="${a.vagas} vagas às ${hora(ultima)}, de ${a.total}">${ticks.map(v => `<line x1="${L}" x2="${w - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--linha)"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`).join('')}${marcas.map(x => `<text x="${X(x)}" y="${H - 6}" text-anchor="middle">${passoX >= 1440 ? dia(x).split(', ').at(-1) : hora(x)}</text>`).join('')}${linhas}${cone}<line x1="${X(t)}" x2="${X(t)}" y1="${topo}" y2="${B}" stroke="var(--tinta)"/><circle cx="${X(t)}" cy="${Y(valor(t))}" r="6" fill="var(--destaque)" stroke="var(--painel)" stroke-width="2"/><text class="forte" x="${X(t)}" y="${topo - 7}" text-anchor="middle">${T !== null || !h.ativo ? hora(t) : 'agora'}</text></svg>`;
+    el.onpointerleave = () => dica();
+    el.onpointermove = e => {
+      const x = Math.max(inicio, Math.min(fimT, inicio + (e.clientX - el.getBoundingClientRect().left - L) / (w - L - R) * (fimT - inicio)));
+      const k = p ? (x - ultima) / (fimT - ultima) : 0, em = v => Math.round(a.vagas + (v - a.vagas) * k);
+      const lida = partes.some(q => x >= q[0].t && x <= q.at(-1).t);
+      dica(e, `<b>${hora(x)}</b><br>${x > ultima ? p ? `Previsão: ${faixa({ min: em(p.min), max: em(p.max) })} vagas` : 'Sem previsão' : lida ? `${valor(x)} vagas` : 'Sem leitura'}`);
+    };
+  };
+}
+
+function montarReplay() {
+  const r = $('.replay input');
+  r.oninput = () => { parar(); T = Number(r.value) >= h.leituras.at(-1) ? null : Number(r.value); desenhar(); };
+  return () => {
+    $('.replay').hidden = h.leituras.length < 2; $('.replay').style.display = h.leituras.length < 2 ? 'none' : '';
+    r.min = h.leituras[0]; r.max = h.leituras.at(-1); r.step = 1000; r.value = T ?? h.leituras.at(-1);
+    $('[data-agora]').style.visibility = T === null ? 'hidden' : 'visible';
+    $('[data-rever]').textContent = tocando ? 'Pausar' : 'Rever as vendas';
+  };
+}
+function parar() { clearInterval(tocando); tocando = null; }
+function rever() {
+  if (tocando) { parar(); return desenhar(); }
+  const a = h.leituras[0], b = h.leituras.at(-1);
+  T ??= a;
+  tocando = setInterval(() => { T += (b - a) / 100; if (T >= b) { T = null; parar(); } desenhar(); }, 100);
+  desenhar();
+}
+
+function dica(e, html) {
+  const d = $('#dica');
+  if (!e) { d.style.opacity = 0; return; }
+  d.innerHTML = html; d.style.opacity = 1;
+  d.style.left = `${Math.min(e.clientX + 14, innerWidth - d.offsetWidth - 8)}px`; d.style.top = `${Math.max(8, e.clientY - d.offsetHeight - 12)}px`;
+}
+
+/* ---------- ações ---------- */
+function configurar(mudanca) {
+  vigia.configurar(h.id, mudanca);
+}
+function erro(e) { const f = $('#falha'); f.textContent = e.message; f.hidden = false; }
+
+document.addEventListener('click', async e => {
+  liberarSom();
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  try {
+    if (d.camada) { camada = d.camada; desenhar(); }
+    else if (d.grupo) configurar({ grupo: Math.max(1, Math.min(10, h.config.grupo + Number(d.grupo))) });
+    else if ('salaInteira' in d) configurar({ area: null });
+    else if ('rever' in d) rever();
+    else if ('agora' in d) { parar(); T = null; desenhar(); }
+    else if ('parar' in d) vigia.parar(h.id);
+    else if ('retomar' in d) { b.disabled = true; await iniciar(h.id); }
+    else if ('notificar' in d) { await avisos.pedir(); desenhar(); if (avisos.permissao() === 'granted') avisos.avisar('Monitor de sessões', 'Notificações ativadas.'); }
+    else if ('testar' in d) avisos.avisar('Monitor de sessões', 'Este é um aviso de teste.');
+    else if ('fecharAviso' in d) $('#aviso').hidden = true;
+    else if (d.apagar && confirm('Apagar este monitoramento e o histórico dele? Não dá para desfazer.')) { vigia.apagar(d.apagar); telaInicial(); }
+  } catch (x) { b.disabled = false; erro(x); }
+});
+document.addEventListener('change', e => {
+  if (!('limite' in e.target.dataset)) return;
+  const v = e.target.value.trim(); try { configurar({ limite: v === '' ? null : Math.max(0, Math.round(Number(v))) }); } catch (x) { erro(x); }
+});
+
+function abrir() {
+  const id = location.hash.slice(1); parar(); T = null; dica(); $('#falha').hidden = true;
+  h = id ? abrirHistorico(id) : null;
+  h ? telaSessao() : telaInicial();
+}
+function atualizar(id) {
+  if (h?.id !== id) return;
+  const novo = abrirHistorico(id);
+  if (!novo) return;
+  const mudou = novo.ativo !== h.ativo; h = novo;
+  mudou ? telaSessao() : desenhar();
+}
+addEventListener('hashchange', abrir);
+addEventListener('resize', desenhar);
+
+/** Duas abas lendo a mesma sessão dobrariam os pedidos ao site: só a primeira monitora. */
+function comecar(trava) {
+  if (trava === null) { bloqueado = true; abrir(); erro(new Error('O monitor já está aberto em outra aba. Esta aqui só mostra o histórico.')); return; }
+  vigia.retomarAbertos(); abrir();
+  return new Promise(() => {}); // segura a trava enquanto a aba existir
+}
+navigator.locks ? navigator.locks.request('monitor-ingresso', { ifAvailable: true }, comecar).catch(() => comecar()) : comecar();
+
+return {  };
+})();
+</script>
+</body>
+</html>

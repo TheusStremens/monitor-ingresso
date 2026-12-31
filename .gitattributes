@@ -1,0 +1,2 @@
+# Generated page and its tests compare text exactly, so keep LF everywhere.
+* text=auto eol=lf

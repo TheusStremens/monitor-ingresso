@@ -1,0 +1,11 @@
+{
+  "name": "monitor-ingresso",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Acompanha as vagas de uma sessão de cinema do ingresso.com",
+  "scripts": {
+    "montar": "node montar.js",
+    "test": "node montar.js && node --test \"testes/*.test.js\""
+  }
+}
