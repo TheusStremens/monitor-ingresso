@@ -45,3 +45,8 @@ test('o GitHub Pages serve os arquivos como estão, e a licença é livre', () =
   assert.ok(existsSync(new URL('../.nojekyll', import.meta.url)));
   assert.match(readFileSync(new URL('../LICENSE', import.meta.url), 'utf8'), /^MIT License/);
 });
+test('a entrada ensina a conseguir o link e leva ao ingresso.com em outra aba', () => {
+  const ajuda = pagina().match(/<details class="ajuda"[\s\S]*?<\/details>/)?.[0] ?? '';
+  assert.equal(ajuda.match(/<li>/g)?.length, 3);
+  assert.match(pagina(), /href="https:\/\/www\.ingresso\.com\/" target="_blank" rel="noopener"/);
+});
