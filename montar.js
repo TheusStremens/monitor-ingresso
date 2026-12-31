@@ -1,4 +1,4 @@
-// Junta src/ em um único monitor.html, que abre com dois cliques. Uso: npm run montar
+// Junta src/ em um único index.html, que o GitHub Pages publica e que também abre com dois cliques. Uso: npm run montar
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -25,6 +25,6 @@ export function montar() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  writeFileSync(new URL('./monitor.html', import.meta.url), montar());
-  console.log('monitor.html atualizado');
+  writeFileSync(new URL('./index.html', import.meta.url), montar());
+  console.log('index.html atualizado');
 }

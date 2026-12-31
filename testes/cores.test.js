@@ -65,6 +65,6 @@ test('paleta padrão também é legível', () => {
 test('página inicial legível: na tela acesa, no botão e nos ingressos', () => {
   const { luz: tela, sombra, letra, letrasuave, veludo, erro, tinta, suave, fundo, ingresso, ouro } = variaveis('body.entrada');
   for (const [nome, a, b, min] of [['título', letra, tela, 7], ['título na borda da tela', letra, sombra, 7], ['texto', letrasuave, sombra, 4.5], ['botão', tela, veludo, 4.5], ['erro', erro, sombra, 4.5],
-    ['ingresso', tinta, ingresso, 7], ['detalhe do ingresso', suave, ingresso, 4.5], ['monitorando', ouro, ingresso, 4.5], ['título da lista', tinta, fundo, 7]])
+    ['ingresso', tinta, ingresso, 7], ['detalhe do ingresso', suave, ingresso, 4.5], ['monitorando', ouro, ingresso, 4.5], ['título da lista', tinta, fundo, 7], ['aviso legal', suave, fundo, 4.5]])
     assert.ok(contraste(a, b) >= min, `${nome}: ${contraste(a, b).toFixed(2)} < ${min}`);
 });

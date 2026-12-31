@@ -2,6 +2,7 @@
   "name": "monitor-ingresso",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Acompanha as vagas de uma sessão de cinema do ingresso.com",
   "scripts": {
