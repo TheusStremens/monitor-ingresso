@@ -52,13 +52,31 @@ function vestir(url) {
 }
 
 /* ---------- início ---------- */
+/** Três fileiras vistas de trás, maiores e mais escuras perto de quem olha; a luz da tela pega só no topo dos encostos. */
+function poltronas() {
+  const fileira = (y, l, alt, cor, brilho, desvio) => {
+    const vao = l * .13, n = Math.ceil(1700 / (l + vao)) + 1, r = l * .3; let s = '';
+    for (let i = 0; i < n; i++) {
+      const x = 800 + (i - n / 2 + desvio) * (l + vao), topo = `M${x} ${y + alt}V${y + r}Q${x} ${y} ${x + r} ${y}H${x + l - r}Q${x + l} ${y} ${x + l} ${y + r}V${y + alt}`;
+      s += `<path d="${topo}Z" fill="${cor}"/><path d="${topo}" fill="none" stroke="url(#luz-tela)" stroke-width="2.5" opacity="${brilho}"/><rect x="${x + l}" y="${y + alt * .5}" width="${vao}" height="${alt}" rx="3" fill="#16070b"/>`;
+    }
+    return s;
+  };
+  return `<svg class="poltronas" viewBox="0 0 1600 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><radialGradient id="luz-tela" gradientUnits="userSpaceOnUse" cx="800" cy="0" r="760"><stop stop-color="#ffdcaa"/><stop offset=".55" stop-color="#d9694f" stop-opacity=".7"/><stop offset="1" stop-color="#7a1a2a" stop-opacity=".15"/></radialGradient><linearGradient id="chao" x2="0" y2="1"><stop stop-color="#0e0709" stop-opacity="0"/><stop offset="1" stop-color="#0e0709"/></linearGradient></defs>${fileira(8, 54, 80, '#741729', .9, 0)}${fileira(56, 74, 90, '#531020', .6, .5)}${fileira(112, 100, 100, '#330a14', .38, 0)}<rect y="120" width="1600" height="80" fill="url(#chao)"/></svg>`;
+}
+
+let estreia = true; // as cortinas só abrem na primeira vez
 function telaInicial() {
   const lista = banco.listar();
   vestir(null);
+  document.body.classList.add('entrada');
   document.title = 'Monitor de sessões';
-  app.innerHTML = `<div class="inicio"><div class="sala"><div class="tela"><div><h1>Qual sessão?</h1><p>Cole o link da página de assentos do ingresso.com.</p>
-    <form><input name="link" aria-label="Link da sessão" placeholder="https://checkout.ingresso.com/assentos?sessionId=…" autocomplete="off" required autofocus><button class="botao cheio">Monitorar</button></form><p class="erro" role="alert"></p></div></div><div class="feixe"></div>
-    <ul class="lista">${lista.map(m => `<li>${posterSeguro(m.sessao.poster) ? `<img src="${esc(m.sessao.poster)}" alt="">` : ''}<a href="#${esc(m.id)}"><b>${esc(m.sessao.filme)}</b><span class="suave menor">${esc(m.sessao.cinema)}, ${esc(m.sessao.sala)}, ${quando(m.sessao.inicio)}</span></a><span class="menor ${vigia.ativo(m.id) ? '' : 'suave'}">${vigia.ativo(m.id) ? 'Monitorando' : 'Parado'}</span><button class="texto" data-apagar="${esc(m.id)}">Apagar</button></li>`).join('')}</ul></div></div>`;
+  app.innerHTML = `<div class="inicio"><div class="palco ${estreia ? 'abrindo' : ''} ${lista.length ? '' : 'vazio'}">
+    <section class="telao"><h1>Qual sessão?</h1><p>Cole o link da página de assentos do ingresso.com.</p>
+     <form><input name="link" aria-label="Link da sessão" placeholder="https://checkout.ingresso.com/assentos?sessionId=…" autocomplete="off" required autofocus><button class="botao cheio">Monitorar</button></form><p class="erro" role="alert"></p></section>
+    <div class="cortina"></div><div class="cortina direita"></div><div class="sanefa"></div>${poltronas()}</div>
+   ${lista.length ? `<section class="ingressos"><h2>Suas sessões</h2><ul class="lista">${lista.map(m => `<li>${posterSeguro(m.sessao.poster) ? `<img src="${esc(m.sessao.poster)}" alt="">` : '<span></span>'}<a href="#${esc(m.id)}"><b>${esc(m.sessao.filme)}</b><span class="suave menor">${esc(m.sessao.cinema)}, ${esc(m.sessao.sala)}<br>${quando(m.sessao.inicio)}</span></a><div class="canhoto"><span class="${vigia.ativo(m.id) ? 'ativo' : ''}">${vigia.ativo(m.id) ? 'Monitorando' : 'Parado'}</span><button class="texto" data-apagar="${esc(m.id)}">Apagar</button></div></li>`).join('')}</ul></section>` : ''}</div>`;
+  estreia = false;
   $('form').onsubmit = async e => {
     e.preventDefault();
     const b = $('form button'); b.disabled = true; b.textContent = 'Abrindo…'; $('.erro').textContent = '';
@@ -101,6 +119,7 @@ const campos = {
 
 function telaSessao() {
   const s = h.sessao;
+  document.body.classList.remove('entrada'); estreia = false;
   vestir(posterSeguro(s.poster));
   app.innerHTML = `<header class="topo"><div><h2>${esc(s.filme)}</h2><div class="menor suave">${[s.cinema, s.sala, quando(s.inicio), s.tipo].filter(Boolean).map(esc).join(', ')}</div></div>
     <nav><a class="botao" style="color:inherit;text-decoration:none" href="#">Outras sessões</a>${h.ativo ? '<button class="botao" data-parar>Parar monitoramento</button>' : Date.now() < s.inicio ? '<button class="botao cheio" data-retomar>Retomar</button>' : ''}</nav></header>
