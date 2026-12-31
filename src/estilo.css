@@ -28,7 +28,9 @@ main{position:relative}
 .tela h1{font-size:clamp(38px,6.4vw,82px);line-height:1.02;font-weight:600;letter-spacing:-.025em;text-wrap:balance}
 .tela p{margin-top:12px;font-size:19px;max-width:34em;text-wrap:balance}
 .feixe{height:70px;margin:0 8% -58px;background:linear-gradient(color-mix(in srgb,var(--destaque) 38%,transparent),transparent);clip-path:polygon(0 0,100% 0,108% 100%,-8% 100%);filter:blur(7px)}
-.mapa{max-width:830px;margin:0 auto}
+.nome-tela{position:relative;margin:-12px 8.2% 6px;padding-top:9px;border-top:5px solid var(--tinta);border-radius:3px;text-align:center;font-size:14px;line-height:1.2;font-weight:600;letter-spacing:.32em;text-indent:.32em;text-transform:uppercase}
+.fundo-sala{text-align:center;font-size:13px;color:var(--suave);padding:2px 0 10px}
+.mapa{position:relative;max-width:830px;margin:0 auto}
 .mapa svg{display:block;width:100%;height:auto;max-height:640px;touch-action:pan-y;user-select:none;cursor:crosshair}
 .mapa text{fill:var(--suave);font-size:12px;text-anchor:middle;font-weight:500}
 .a rect,.a circle{transition:fill .5s,opacity .5s}

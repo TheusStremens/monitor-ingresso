@@ -3,7 +3,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-R/PQOxmogabmBaJFoPu7SYEjJZ7SEqmeK4UvFxlluZU='; style-src 'unsafe-inline'; img-src data: https://ingresso-a.akamaihd.net; connect-src https://api.ingresso.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cd79g8DjJvU2PBL0x/LZrJwZrhyzCX4VN4d/KTd07Uw='; style-src 'unsafe-inline'; img-src data: https://ingresso-a.akamaihd.net; connect-src https://api.ingresso.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Monitor de sessões</title>
@@ -39,7 +39,9 @@ main{position:relative}
 .tela h1{font-size:clamp(38px,6.4vw,82px);line-height:1.02;font-weight:600;letter-spacing:-.025em;text-wrap:balance}
 .tela p{margin-top:12px;font-size:19px;max-width:34em;text-wrap:balance}
 .feixe{height:70px;margin:0 8% -58px;background:linear-gradient(color-mix(in srgb,var(--destaque) 38%,transparent),transparent);clip-path:polygon(0 0,100% 0,108% 100%,-8% 100%);filter:blur(7px)}
-.mapa{max-width:830px;margin:0 auto}
+.nome-tela{position:relative;margin:-12px 8.2% 6px;padding-top:9px;border-top:5px solid var(--tinta);border-radius:3px;text-align:center;font-size:14px;line-height:1.2;font-weight:600;letter-spacing:.32em;text-indent:.32em;text-transform:uppercase}
+.fundo-sala{text-align:center;font-size:13px;color:var(--suave);padding:2px 0 10px}
+.mapa{position:relative;max-width:830px;margin:0 auto}
 .mapa svg{display:block;width:100%;height:auto;max-height:640px;touch-action:pan-y;user-select:none;cursor:crosshair}
 .mapa text{fill:var(--suave);font-size:12px;text-anchor:middle;font-weight:500}
 .a rect,.a circle{transition:fill .5s,opacity .5s}
@@ -674,8 +676,8 @@ function telaSessao() {
   poster ? document.body.style.setProperty('--poster', `url("${poster}")`) : document.body.style.removeProperty('--poster');
   app.innerHTML = `<header class="topo"><div><h2>${esc(s.filme)}</h2><div class="menor suave">${[s.cinema, s.sala, quando(s.inicio), s.tipo].filter(Boolean).map(esc).join(', ')}</div></div>
     <nav><a class="botao" style="color:inherit;text-decoration:none" href="#">Outras sessões</a>${h.ativo ? '<button class="botao" data-parar>Parar monitoramento</button>' : Date.now() < s.inicio ? '<button class="botao cheio" data-retomar>Retomar</button>' : ''}</nav></header>
-   <div class="sala"><div class="tela" aria-live="polite"><div><h1 data-f="titulo"></h1><p data-f="motivo"></p></div></div><div class="feixe"></div>
-    <div class="mapa"></div>
+   <div class="sala"><div class="tela" aria-live="polite"><div><h1 data-f="titulo"></h1><p data-f="motivo"></p></div></div><div class="feixe"></div><div class="nome-tela">Tela</div>
+    <div class="mapa"></div><div class="fundo-sala">Fundo da sala</div>
     <div class="replay"><button class="botao" data-rever>Rever as vendas</button><input type="range" aria-label="Horário mostrado"><b data-f="relogio"></b><button class="texto" data-agora>Voltar para agora</button></div>
     <div class="controles"><div class="camadas" role="group" aria-label="Camada do mapa">${[['vagas', 'Vagas'], ['disputa', 'Regiões disputadas'], ['chance', 'Chance de sair']].map(([k, n]) => `<button data-camada="${k}">${n}</button>`).join('')}</div>
      <div class="passos"><button data-grupo="-1" aria-label="Diminuir grupo">−</button><b data-f="grupo"></b><button data-grupo="1" aria-label="Aumentar grupo">+</button></div><span data-f="opcoes"></span></div>

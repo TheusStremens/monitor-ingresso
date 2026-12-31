@@ -80,8 +80,8 @@ function telaSessao() {
   poster ? document.body.style.setProperty('--poster', `url("${poster}")`) : document.body.style.removeProperty('--poster');
   app.innerHTML = `<header class="topo"><div><h2>${esc(s.filme)}</h2><div class="menor suave">${[s.cinema, s.sala, quando(s.inicio), s.tipo].filter(Boolean).map(esc).join(', ')}</div></div>
     <nav><a class="botao" style="color:inherit;text-decoration:none" href="#">Outras sessões</a>${h.ativo ? '<button class="botao" data-parar>Parar monitoramento</button>' : Date.now() < s.inicio ? '<button class="botao cheio" data-retomar>Retomar</button>' : ''}</nav></header>
-   <div class="sala"><div class="tela" aria-live="polite"><div><h1 data-f="titulo"></h1><p data-f="motivo"></p></div></div><div class="feixe"></div>
-    <div class="mapa"></div>
+   <div class="sala"><div class="tela" aria-live="polite"><div><h1 data-f="titulo"></h1><p data-f="motivo"></p></div></div><div class="feixe"></div><div class="nome-tela">Tela</div>
+    <div class="mapa"></div><div class="fundo-sala">Fundo da sala</div>
     <div class="replay"><button class="botao" data-rever>Rever as vendas</button><input type="range" aria-label="Horário mostrado"><b data-f="relogio"></b><button class="texto" data-agora>Voltar para agora</button></div>
     <div class="controles"><div class="camadas" role="group" aria-label="Camada do mapa">${[['vagas', 'Vagas'], ['disputa', 'Regiões disputadas'], ['chance', 'Chance de sair']].map(([k, n]) => `<button data-camada="${k}">${n}</button>`).join('')}</div>
      <div class="passos"><button data-grupo="-1" aria-label="Diminuir grupo">−</button><b data-f="grupo"></b><button data-grupo="1" aria-label="Aumentar grupo">+</button></div><span data-f="opcoes"></span></div>
