@@ -10,11 +10,15 @@ export const posterSeguro = u => typeof u === 'string' && /^https:\/\/ingresso-a
 export function idDoLink(texto) {
   const t = String(texto ?? '').trim();
   if (/^\d{1,15}$/.test(t)) return t;
+  let mensagem = 'Isso não parece um link do ingresso.com. Copie o endereço da página de assentos e cole aqui.';
   try {
     const url = new URL(t), id = url.searchParams.get('sessionId');
-    if (/(^|\.)ingresso\.com$/.test(url.hostname) && /^\d{1,15}$/.test(id)) return id;
+    if (/(^|\.)ingresso\.com$/.test(url.hostname)) {
+      if (/^\d{1,15}$/.test(id)) return id;
+      mensagem = 'Esse link é do ingresso.com, mas não de uma sessão. Clique no horário do filme e copie o endereço da página de assentos.';
+    }
   } catch { /* não é um link */ }
-  throw new Error('Cole o link da página de assentos do ingresso.com, aquele que tem "sessionId".');
+  throw Object.assign(new Error(mensagem), { link: true });
 }
 
 async function pedir(url, fetch) {

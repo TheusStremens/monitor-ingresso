@@ -65,6 +65,7 @@ function poltronas() {
   return `<svg class="poltronas" viewBox="0 0 1600 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><radialGradient id="luz-tela" gradientUnits="userSpaceOnUse" cx="800" cy="0" r="760"><stop stop-color="#ffdcaa"/><stop offset=".55" stop-color="#d9694f" stop-opacity=".7"/><stop offset="1" stop-color="#7a1a2a" stop-opacity=".15"/></radialGradient><linearGradient id="chao" x2="0" y2="1"><stop stop-color="#0e0709" stop-opacity="0"/><stop offset="1" stop-color="#0e0709"/></linearGradient></defs>${fileira(8, 54, 80, '#741729', .9, 0)}${fileira(56, 74, 90, '#531020', .6, .5)}${fileira(112, 100, 100, '#330a14', .38, 0)}<rect y="120" width="1600" height="80" fill="url(#chao)"/></svg>`;
 }
 
+const INGRESSO = '<a href="https://www.ingresso.com/" target="_blank" rel="noopener">ingresso.com</a>';
 let estreia = true; // as cortinas só abrem na primeira vez
 function telaInicial() {
   const lista = banco.listar();
@@ -72,8 +73,11 @@ function telaInicial() {
   document.body.classList.add('entrada');
   document.title = 'Monitor de sessões';
   app.innerHTML = `<div class="inicio"><div class="palco ${estreia ? 'abrindo' : ''} ${lista.length ? '' : 'vazio'}">
-    <section class="telao"><h1>Qual sessão?</h1><p>Cole o link da página de assentos do ingresso.com.</p>
-     <form><input name="link" aria-label="Link da sessão" placeholder="https://checkout.ingresso.com/assentos?sessionId=…" autocomplete="off" required autofocus><button class="botao cheio">Monitorar</button></form><p class="erro" role="alert"></p></section>
+    <section class="telao"><h1>Qual sessão?</h1><p>Cole o link da página de assentos do ${INGRESSO}.</p>
+     <form><input name="link" aria-label="Link da sessão" placeholder="https://checkout.ingresso.com/assentos?sessionId=…" autocomplete="off" required autofocus><button class="botao cheio">Monitorar</button></form><p class="erro" role="alert"></p>
+     <details class="ajuda" ${lista.length ? '' : 'open'}><summary>Como conseguir o link</summary><ol>
+      <li>Abra o ${INGRESSO} e escolha o filme.</li><li>Escolha o dia e clique no horário, no cinema que você quer.</li><li>Quando aparecer o mapa de assentos, copie o endereço do navegador e cole aqui.</li></ol>
+      <p>Não precisa entrar na sua conta nem escolher assento.</p></details></section>
     <div class="cortina"></div><div class="cortina direita"></div><div class="sanefa"></div>${poltronas()}</div>
    ${lista.length ? `<section class="ingressos"><h2>Suas sessões</h2><ul class="lista">${lista.map(m => `<li>${posterSeguro(m.sessao.poster) ? `<img src="${esc(m.sessao.poster)}" alt="">` : '<span></span>'}<a href="#${esc(m.id)}"><b>${esc(m.sessao.filme)}</b><span class="suave menor">${esc(m.sessao.cinema)}, ${esc(m.sessao.sala)}<br>${quando(m.sessao.inicio)}</span></a><div class="canhoto"><span class="${vigia.ativo(m.id) ? 'ativo' : ''}">${vigia.ativo(m.id) ? 'Monitorando' : 'Parado'}</span><button class="texto" data-apagar="${esc(m.id)}">Apagar</button></div></li>`).join('')}</ul></section>` : ''}</div>`;
   estreia = false;
@@ -81,7 +85,7 @@ function telaInicial() {
     e.preventDefault();
     const b = $('form button'); b.disabled = true; b.textContent = 'Abrindo…'; $('.erro').textContent = '';
     try { location.hash = await iniciar(e.target.link.value); }
-    catch (x) { $('.erro').textContent = x.message; b.disabled = false; b.textContent = 'Monitorar'; }
+    catch (x) { $('.erro').textContent = x.message; if (x.link) $('.ajuda').open = true; b.disabled = false; b.textContent = 'Monitorar'; }
   };
 }
 

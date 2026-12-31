@@ -3,7 +3,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sKs7TuGxbDI2dXoKWKTiBVT1UNuy9ML6cQ+CEBmG+Ko='; style-src 'unsafe-inline'; img-src data: https://ingresso-a.akamaihd.net; connect-src https://api.ingresso.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oDY0fjwXiOJKy5zvVRzYGD1SyY2dpc7y0SX0kwqbk+w='; style-src 'unsafe-inline'; img-src data: https://ingresso-a.akamaihd.net; connect-src https://api.ingresso.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Monitor de sessões</title>
@@ -120,6 +120,15 @@ body.entrada{--fundo:#0e0709;--tinta:#fbeedd;--suave:#c9a9a0;--linha:#ffffff1a;-
 .telao .cheio:hover{background:#821327}
 .telao :focus-visible{outline-color:var(--veludo)}
 .telao .erro{min-height:1.5em;font-size:16px;font-weight:500;color:var(--erro)}
+.telao a{color:var(--veludo);font-weight:600;text-underline-offset:3px}
+.ajuda{width:min(660px,100%);margin-top:6px;color:var(--letrasuave)}
+.ajuda summary{display:inline-block;padding:4px 8px;cursor:pointer;font-weight:600;color:var(--letra);text-decoration:underline;text-underline-offset:4px;list-style:none}
+.ajuda summary::-webkit-details-marker{display:none}
+.ajuda[open] summary{text-decoration:none}
+.ajuda ol{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;text-align:left;font-size:15px;line-height:1.45;counter-reset:passo}
+.ajuda li{counter-increment:passo;position:relative;padding-left:28px}
+.ajuda li::before{content:counter(passo);position:absolute;left:0;top:-3px;font-size:30px;line-height:1;font-weight:650;color:var(--veludo)}
+.telao .ajuda p{font-size:14px;margin-top:14px}
 .poltronas{position:relative;display:block;width:calc(100% + 2*var(--cortina) + 40px);height:max(200px,12.5vw);flex:none;margin:34px calc(-1*var(--cortina) - 20px) 0}
 .ingressos{max-width:1000px;margin:0 auto;padding:26px 24px 70px}
 .ingressos h2{font-size:22px;margin-bottom:16px}
@@ -138,7 +147,7 @@ body.entrada{--fundo:#0e0709;--tinta:#fbeedd;--suave:#c9a9a0;--linha:#ffffff1a;-
 @media(max-width:820px){
  .topo{padding:16px 18px;align-items:flex-start}.sala{padding:0 10px}.tela{margin:0;padding:24px 28px 30px;min-height:190px}.tela p{font-size:16px}
  .pe>div{grid-template-columns:minmax(0,1fr);padding:24px 18px;gap:20px}.replay{flex-wrap:wrap}.replay [style*=hidden]{display:none}
- .palco{padding-top:88px;padding-inline:calc(var(--cortina) + 14px)}.telao{padding:32px 18px 20px;min-height:320px}.telao form{flex-direction:column}.telao p{font-size:16px}.poltronas{height:140px;width:calc(100% + 2*var(--cortina) + 28px);margin-inline:calc(-1*var(--cortina) - 14px)}
+ .palco{padding-top:88px;padding-inline:calc(var(--cortina) + 14px)}.telao{padding:32px 18px 20px;min-height:320px}.telao form{flex-direction:column}.telao p{font-size:16px}.ajuda ol{grid-template-columns:1fr;gap:14px}.poltronas{height:140px;width:calc(100% + 2*var(--cortina) + 28px);margin-inline:calc(-1*var(--cortina) - 14px)}
  .legal{padding:18px 18px 22px}.ingressos{padding:20px 14px 50px}.lista li{--canhoto:104px;gap:12px}
 }
 @media(prefers-contrast:more){.com-cartaz .tom,.com-cartaz .ambiente{display:none}}
@@ -366,11 +375,15 @@ const posterSeguro = u => typeof u === 'string' && /^https:\/\/ingresso-a\.akama
 function idDoLink(texto) {
   const t = String(texto ?? '').trim();
   if (/^\d{1,15}$/.test(t)) return t;
+  let mensagem = 'Isso não parece um link do ingresso.com. Copie o endereço da página de assentos e cole aqui.';
   try {
     const url = new URL(t), id = url.searchParams.get('sessionId');
-    if (/(^|\.)ingresso\.com$/.test(url.hostname) && /^\d{1,15}$/.test(id)) return id;
+    if (/(^|\.)ingresso\.com$/.test(url.hostname)) {
+      if (/^\d{1,15}$/.test(id)) return id;
+      mensagem = 'Esse link é do ingresso.com, mas não de uma sessão. Clique no horário do filme e copie o endereço da página de assentos.';
+    }
   } catch { /* não é um link */ }
-  throw new Error('Cole o link da página de assentos do ingresso.com, aquele que tem "sessionId".');
+  throw Object.assign(new Error(mensagem), { link: true });
 }
 
 async function pedir(url, fetch) {
@@ -716,6 +729,7 @@ function poltronas() {
   return `<svg class="poltronas" viewBox="0 0 1600 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><radialGradient id="luz-tela" gradientUnits="userSpaceOnUse" cx="800" cy="0" r="760"><stop stop-color="#ffdcaa"/><stop offset=".55" stop-color="#d9694f" stop-opacity=".7"/><stop offset="1" stop-color="#7a1a2a" stop-opacity=".15"/></radialGradient><linearGradient id="chao" x2="0" y2="1"><stop stop-color="#0e0709" stop-opacity="0"/><stop offset="1" stop-color="#0e0709"/></linearGradient></defs>${fileira(8, 54, 80, '#741729', .9, 0)}${fileira(56, 74, 90, '#531020', .6, .5)}${fileira(112, 100, 100, '#330a14', .38, 0)}<rect y="120" width="1600" height="80" fill="url(#chao)"/></svg>`;
 }
 
+const INGRESSO = '<a href="https://www.ingresso.com/" target="_blank" rel="noopener">ingresso.com</a>';
 let estreia = true; // as cortinas só abrem na primeira vez
 function telaInicial() {
   const lista = banco.listar();
@@ -723,8 +737,11 @@ function telaInicial() {
   document.body.classList.add('entrada');
   document.title = 'Monitor de sessões';
   app.innerHTML = `<div class="inicio"><div class="palco ${estreia ? 'abrindo' : ''} ${lista.length ? '' : 'vazio'}">
-    <section class="telao"><h1>Qual sessão?</h1><p>Cole o link da página de assentos do ingresso.com.</p>
-     <form><input name="link" aria-label="Link da sessão" placeholder="https://checkout.ingresso.com/assentos?sessionId=…" autocomplete="off" required autofocus><button class="botao cheio">Monitorar</button></form><p class="erro" role="alert"></p></section>
+    <section class="telao"><h1>Qual sessão?</h1><p>Cole o link da página de assentos do ${INGRESSO}.</p>
+     <form><input name="link" aria-label="Link da sessão" placeholder="https://checkout.ingresso.com/assentos?sessionId=…" autocomplete="off" required autofocus><button class="botao cheio">Monitorar</button></form><p class="erro" role="alert"></p>
+     <details class="ajuda" ${lista.length ? '' : 'open'}><summary>Como conseguir o link</summary><ol>
+      <li>Abra o ${INGRESSO} e escolha o filme.</li><li>Escolha o dia e clique no horário, no cinema que você quer.</li><li>Quando aparecer o mapa de assentos, copie o endereço do navegador e cole aqui.</li></ol>
+      <p>Não precisa entrar na sua conta nem escolher assento.</p></details></section>
     <div class="cortina"></div><div class="cortina direita"></div><div class="sanefa"></div>${poltronas()}</div>
    ${lista.length ? `<section class="ingressos"><h2>Suas sessões</h2><ul class="lista">${lista.map(m => `<li>${posterSeguro(m.sessao.poster) ? `<img src="${esc(m.sessao.poster)}" alt="">` : '<span></span>'}<a href="#${esc(m.id)}"><b>${esc(m.sessao.filme)}</b><span class="suave menor">${esc(m.sessao.cinema)}, ${esc(m.sessao.sala)}<br>${quando(m.sessao.inicio)}</span></a><div class="canhoto"><span class="${vigia.ativo(m.id) ? 'ativo' : ''}">${vigia.ativo(m.id) ? 'Monitorando' : 'Parado'}</span><button class="texto" data-apagar="${esc(m.id)}">Apagar</button></div></li>`).join('')}</ul></section>` : ''}</div>`;
   estreia = false;
@@ -732,7 +749,7 @@ function telaInicial() {
     e.preventDefault();
     const b = $('form button'); b.disabled = true; b.textContent = 'Abrindo…'; $('.erro').textContent = '';
     try { location.hash = await iniciar(e.target.link.value); }
-    catch (x) { $('.erro').textContent = x.message; b.disabled = false; b.textContent = 'Monitorar'; }
+    catch (x) { $('.erro').textContent = x.message; if (x.link) $('.ajuda').open = true; b.disabled = false; b.textContent = 'Monitorar'; }
   };
 }
 

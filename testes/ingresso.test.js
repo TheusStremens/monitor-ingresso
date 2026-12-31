@@ -68,3 +68,8 @@ test('pôster só do servidor de imagens do ingresso.com', async () => {
 test('assento sem posição numérica é formato inesperado', async () => {
   await assert.rejects(buscarAssentos('88', '51', responde(200, { lines: [{ seats: [{ ...assento('Regular', 'Available'), line: '"><b>' }] }] })), /formato/);
 });
+test('link errado: a mensagem diz o que fazer e pede para mostrar a ajuda', () => {
+  assert.equal(idDoLink('https://checkout.ingresso.com/?sessionId=88082092&partnership=home'), '88082092', 'link copiado direto do horário');
+  assert.throws(() => idDoLink('https://www.ingresso.com/filme/duna'), e => /não de uma sessão/.test(e.message) && /horário/.test(e.message) && e.link === true);
+  assert.throws(() => idDoLink('abc'), e => /página de assentos/.test(e.message) && e.link === true);
+});

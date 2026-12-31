@@ -20,13 +20,13 @@ Entre em **[theusstremens.github.io/monitor-ingresso](https://theusstremens.gith
 
 ### 2. Copie o link da sessão
 
-No ingresso.com, escolha o filme, o cinema e o horário até chegar ao **mapa de assentos**. Copie o endereço que aparece no navegador. Ele é parecido com este:
+No [ingresso.com](https://www.ingresso.com), escolha o filme e o dia e clique no horário, no cinema que você quer. Quando aparecer o **mapa de assentos**, copie o endereço que aparece no navegador. Ele é parecido com este:
 
 ```
 https://checkout.ingresso.com/assentos?sessionId=12345678
 ```
 
-Não precisa escolher assento nem entrar na sua conta.
+Não precisa escolher assento nem entrar na sua conta. O passo a passo também está na página inicial, em **Como conseguir o link**.
 
 ### 3. Cole o link e clique em Monitorar
 
