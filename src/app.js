@@ -1,4 +1,4 @@
-import { analisar, chanceDeSair, estadoEm, regioesDisputadas, serieDeVagas, trechos, vendidoEm } from './analise.js';
+import { analisar, chanceDeSair, estadoEm, fileirasDe, nomeDosLugares, regioesDisputadas, serieDeVagas, trechos, vendidoEm } from './analise.js';
 import { criarAvisos, criarVigilia, liberarSom } from './avisos.js';
 import { criarBanco } from './banco.js';
 import * as ingresso from './ingresso.js';
@@ -52,11 +52,6 @@ function legenda() {
     chance: `<span>${iVaga('var(--h1)')}Baixa</span><span>${iVaga('var(--h2)')}Média</span><span>${iVaga('var(--h3)')}Alta</span><span>${iOcupado('var(--ocupado)')}Ocupado</span>` }[camada];
   return `${v}<span>${icone('<path d="M-8 0a8 8 0 0 1 16 0z" fill="var(--suave)"/><circle r="8" fill="none" stroke="var(--suave)" stroke-width="2"/>')}Reservado</span><span>${icone('<rect x="-8" y="-8" width="16" height="16" rx="5" fill="none" stroke="var(--suave)" stroke-width="2"/>')}Especial</span><span>${icone('<rect x="-9" y="-9" width="18" height="18" rx="6" fill="none" stroke="var(--tinta)" stroke-width="2.6"/>')}Melhor opção</span>`;
 }
-const numero = a => Number(a.rotulo.split(' ')[1]);
-function lugares(l) {
-  const o = [...l].sort((a, b) => numero(a) - numero(b));
-  return o.length === 1 ? o[0].rotulo : `${o[0].rotulo} ${o.length === 2 ? 'e' : 'a'} ${o.at(-1).rotulo.split(' ')[1]}`;
-}
 function mensagem(a) {
   if (T !== null) return [`Às ${hora(T)}`, `${a.vagas} vagas${a.temRitmo ? `, saindo ${a.porHora} por hora` : ''}.`];
   if (!h.ativo && Date.now() < fim()) return ['Monitoramento parado', `${h.motivo ?? 'Ele está em outra aba.'} A última leitura foi às ${hora(h.leituras.at(-1))}, com ${a.vagas} vagas.`];
@@ -73,7 +68,7 @@ const campos = {
   confianca: a => `vagas previstas no início${a.previsao && (h.ativo || T !== null) ? `, confiança ${a.previsao.confianca}` : ''}`,
   especiais: a => `${a.especiaisLivres} assentos especiais livres, contados à parte.`,
   grupo: () => h.config.grupo === 1 ? '1 lugar' : `${h.config.grupo} juntos`,
-  opcoes: a => a.opcoes.quantas ? `<b>${a.opcoes.quantas} ${a.opcoes.quantas === 1 ? 'opção' : 'opções'}</b>, a mais central é ${esc(lugares(a.opcoes.melhores[0]))}` : '<b>Nenhuma opção</b>',
+  opcoes: a => a.opcoes.quantas ? `<b>${a.opcoes.quantas} ${a.opcoes.quantas === 1 ? 'opção' : 'opções'}</b>, a mais central é ${esc(nomeDosLugares(a.opcoes.melhores[0]))}` : '<b>Nenhuma opção</b>',
   area: () => h.config.area ? `Área marcada: ${h.config.area.length} assentos. <button class="texto" data-sala-inteira>Usar a sala inteira</button>` : 'Arraste sobre os assentos para marcar sua área.',
   legenda, relogio: () => hora(instante()),
   leitura: () => h.ativo ? `Última leitura às ${hora(h.leituras.at(-1))}.` : h.encerrado ? `Encerrado às ${hora(h.encerrado)}. ${esc(h.motivo)}` : '',
@@ -114,8 +109,8 @@ function montarMapa(el) {
   const [c0, c1] = faixaDe('coluna'), [l0, l1] = faixaDe('linha'), meio = (c0 + c1) / 2, metade = Math.max(1, (c1 - c0) / 2), linhas = Math.max(1, l1 - l0);
   // Vista de quem está sentado: tela em cima, fileiras curvas e mais largas ao fundo.
   const xy = ({ linha, coluna }) => { const r = l1 - linha, d = meio - coluna; return [d * P * (.82 + .18 * r / linhas), r * P * .98 - (d / metade) ** 2 * P * 1.7]; };
-  const pos = A.map(xy), fileiras = Map.groupBy(A, a => a.rotulo.split(' ')[0]);
-  const letras = [...fileiras].flatMap(([k, f]) => { const c = f.map(a => a.coluna), linha = f[0].linha; return [Math.min(...c) - 1.15, Math.max(...c) + 1.15].map(coluna => [k, ...xy({ linha, coluna })]); });
+  const pos = A.map(xy);
+  const letras = fileirasDe(A).flatMap(({ nome: k, linha, assentos }) => { const c = assentos.map(a => a.coluna); return [Math.min(...c) - 1.15, Math.max(...c) + 1.15].map(coluna => [k, ...xy({ linha, coluna })]); });
   const xs = letras.map(l => l[1]), ys = [...letras.map(l => l[2]), ...pos.map(p => p[1])], x0 = Math.min(...xs) - 20, y0 = Math.min(...ys) - 22;
   el.innerHTML = `<svg viewBox="${x0} ${y0} ${Math.max(...xs) + 20 - x0} ${Math.max(...ys) + 24 - y0}" role="img" aria-label="Mapa da sala">${letras.map(([k, x, y]) => `<text x="${x}" y="${y + 4}">${esc(k)}</text>`).join('')}
    ${A.map((a, i) => `<g class="a" data-i="${i}" transform="translate(${pos[i].map(n => n.toFixed(1)).join(' ')})"><rect x="-16" y="-16" width="32" height="32" fill="transparent"/><circle class="pulso" r="13"/>${a.tipo === 'comum' ? '<rect class="v" x="-12" y="-12" width="24" height="24" rx="7"/>' : '<rect class="v especial" x="-10.5" y="-10.5" width="21" height="21" rx="6"/>'}<circle class="o" r="6.5"/><g class="r"><circle r="8" fill="none" stroke="var(--suave)" stroke-width="1.6"/><path d="M-8 0a8 8 0 0 1 16 0z" fill="var(--suave)"/></g><path class="x" d="M-6-6 6 6M6-6-6 6" stroke="var(--suave)" stroke-width="2"/><rect class="anel" x="-15" y="-15" width="30" height="30" rx="9"/></g>`).join('')}<rect class="laco" visibility="hidden"/></svg>`;
@@ -136,7 +131,7 @@ function montarMapa(el) {
     const t = instante(), a = A[alvo.dataset.i], estado = estadoEm(h, t).get(a.id), venda = vendidoEm(h, t).get(a.id);
     const tipo = a.tipo === 'comum' ? '' : `<br>Assento especial: ${esc(a.tipo)}`;
     const texto = { livre: a.tipo === 'comum' ? 'Vaga' : 'Livre', reservado: 'Reservado, pode voltar a ficar livre', bloqueado: 'Bloqueado', ocupado: venda ? `Ocupado às ${hora(venda)}` : 'Já ocupado no início do monitoramento' }[estado];
-    dica(e, `<b>${esc(a.rotulo)}</b><br>${texto}${tipo}${estado === 'livre' && !tipo ? `<br>Chance de sair: ${['', 'baixa', 'média', 'alta'][chanceDeSair(h, t).get(a.id)]}` : ''}`);
+    dica(e, `<b>${esc(nomeDosLugares([a]))}</b><br>${texto}${tipo}${estado === 'livre' && !tipo ? `<br>Chance de sair: ${['', 'baixa', 'média', 'alta'][chanceDeSair(h, t).get(a.id)]}` : ''}`);
   };
   svg.onpointerup = e => {
     laco.setAttribute('visibility', 'hidden');

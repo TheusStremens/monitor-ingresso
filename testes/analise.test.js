@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analisar, chanceDeSair, estadoEm, regioesDisputadas, serieDeVagas, trechos } from '../src/analise.js';
+import { fileirasDe, nomeDosLugares, analisar, chanceDeSair, estadoEm, regioesDisputadas, serieDeVagas, trechos } from '../src/analise.js';
 import { MIN, T0, historico, sala } from './apoio.js';
 
 const em = m => T0 + m * MIN;
@@ -117,4 +117,19 @@ test('disparada compara os últimos 15 minutos com o período anterior', () => {
   const h = historico(s, { mudancas: [[10, '0-0', 'ocupado'], ...s.slice(1, 9).map(a => [54, a.id, 'ocupado'])] });
   assert.equal(analisar(h, { t: em(60), fim: em(120) }).disparou, true);
   assert.equal(analisar(h, { t: em(40), fim: em(120) }).disparou, false);
+});
+test('fileiras saem do mapa, com ou sem espaço no rótulo', () => {
+  const a = (rotulo, linha, coluna) => ({ id: rotulo, rotulo, linha, coluna, tipo: 'comum' });
+  for (const e of ['', ' ']) {
+    const f = fileirasDe([a(`G${e}1`, 1, 1), a(`G${e}16`, 1, 16), a(`F${e}2`, 2, 2), a(`F${e}14`, 2, 16), a(`F${e}1`, 2, 1)]);
+    assert.deepEqual(f.map(x => [x.nome, x.assentos.length]), [['G', 2], ['F', 3]]);
+  }
+  assert.deepEqual(fileirasDe([a('7', 1, 7), a('8', 1, 8)]).map(x => [x.nome, x.assentos.length]), [['', 2]]);
+});
+test('nome dos lugares, com ou sem espaço no rótulo', () => {
+  const l = (...r) => r.map(rotulo => ({ rotulo }));
+  assert.equal(nomeDosLugares(l('E10', 'E9')), 'E 9 e 10');
+  assert.equal(nomeDosLugares(l('F 7', 'F 5', 'F 6')), 'F 5 a 7');
+  assert.equal(nomeDosLugares(l('B13')), 'B 13');
+  assert.equal(nomeDosLugares(l('8', '7')), '7 e 8');
 });

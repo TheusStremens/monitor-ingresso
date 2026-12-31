@@ -167,3 +167,23 @@ export function trechos(serie) {
   serie.forEach((p, i) => i && p.t - serie[i - 1].t <= BURACO ? partes.at(-1).push(p) : partes.push([p]));
   return partes;
 }
+
+/** Cada cinema escreve de um jeito: "B 13" ou "B13". */
+function partesDoRotulo(rotulo) {
+  const [, fileira, numero] = /^(.*?)\s*(\d*)$/.exec(rotulo.trim());
+  return { fileira, numero };
+}
+
+/** Assentos agrupados pela linha do mapa, com a letra da fileira. */
+export function fileirasDe(assentos) {
+  const linhas = new Map();
+  for (const a of assentos) linhas.set(a.linha, [...(linhas.get(a.linha) ?? []), a]);
+  return [...linhas].map(([linha, lista]) => ({ linha, nome: partesDoRotulo(lista[0].rotulo).fileira, assentos: lista }));
+}
+
+/** "F 5 a 7" */
+export function nomeDosLugares(lugares) {
+  const o = lugares.map(a => partesDoRotulo(a.rotulo)).sort((a, b) => a.numero - b.numero), numeros = o.map(p => p.numero);
+  const faixa = numeros.length === 1 ? numeros[0] : `${numeros[0]} ${numeros.length === 2 ? 'e' : 'a'} ${numeros.at(-1)}`;
+  return `${o[0].fileira} ${faixa}`.trim();
+}
