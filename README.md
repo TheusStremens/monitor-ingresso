@@ -2,7 +2,9 @@
 
 **Compro o ingresso agora ou dá para esperar?** Esta página acompanha os assentos de uma sessão do [ingresso.com](https://www.ingresso.com) e mostra com que rapidez eles estão saindo, quantos devem sobrar e quais são os mais disputados.
 
-É um arquivo só. Você abre com dois cliques, sem instalar nada e sem criar conta.
+### [Abrir o Monitor de sessões](https://theusstremens.github.io/monitor-ingresso/)
+
+Funciona direto no navegador, de graça, sem instalar nada e sem criar conta.
 
 ![Tela principal: a orientação "Pode esperar", o mapa da sala, os números e o gráfico de vagas](docs/imagens/visao-geral.png)
 
@@ -12,9 +14,9 @@
 
 Use um computador com Edge, Chrome ou Firefox atualizado.
 
-### 1. Baixe o arquivo
+### 1. Abra o site
 
-Abra o [`monitor.html`](monitor.html) aqui no GitHub e clique no botão de download (**Download raw file**), no canto superior direito do arquivo. Guarde-o em uma pasta de onde não pretenda tirá-lo.
+Entre em **[theusstremens.github.io/monitor-ingresso](https://theusstremens.github.io/monitor-ingresso/)**. Se quiser, salve nos favoritos: suas sessões ficam guardadas no navegador.
 
 ### 2. Copie o link da sessão
 
@@ -28,7 +30,7 @@ Não precisa escolher assento nem entrar na sua conta.
 
 ### 3. Cole o link e clique em Monitorar
 
-Abra o `monitor.html` com dois cliques e cole o link. As sessões que você já acompanhou ficam listadas embaixo.
+Volte ao monitor e cole o link. As sessões que você já acompanhou ficam listadas embaixo.
 
 ![Página inicial em forma de sala de cinema: o campo para colar o link fica na tela, e as sessões salvas aparecem como ingressos](docs/imagens/inicio.png)
 
@@ -120,7 +122,7 @@ Passe o mouse sobre um assento para ver os detalhes dele.
 Não. Ele só lê o mapa de assentos. A compra continua sendo no ingresso.com.
 
 **É seguro? Vocês veem meus dados?**
-O app não pede senha, não usa sua conta e não envia seus dados a ninguém. O histórico fica só no seu navegador, e a página só se comunica com o ingresso.com e o servidor de pôsteres dele. No Edge, outros arquivos HTML abertos do seu computador conseguem ler esse histórico, que mostra apenas quais sessões você acompanhou.
+O app não pede senha, não usa sua conta e não envia seus dados a ninguém. O histórico fica só no seu navegador, e a página só se comunica com o ingresso.com e o servidor de pôsteres dele. O site é hospedado no GitHub Pages, e o GitHub pode registrar os acessos, como qualquer hospedagem.
 
 **Posso fechar o notebook?**
 Não. As leituras param se o computador dormir, se a tampa for fechada ou se a aba for fechada. Ao voltar, o monitoramento continua, e o gráfico mostra o período sem leitura.
@@ -132,17 +134,20 @@ A cada 2 minutos, e a cada 1 minuto na última hora. Se o site falhar, ele esper
 Sim. Clique em **Outras sessões** e cole outro link. Use uma aba só: ela cuida de todas.
 
 **Meu histórico sumiu. Por quê?**
-Ele não passa de um navegador para outro e é apagado se você limpar os dados do navegador. No Firefox, também deixa de aparecer se você mudar o arquivo de pasta.
+Ele não passa de um navegador para outro e é apagado se você limpar os dados do navegador.
+
+**Posso usar sem o site?**
+Sim. Baixe o [`index.html`](index.html) (botão **Download raw file**) e abra com dois cliques. É o mesmo app, mas o histórico do arquivo é separado do histórico do site. No Firefox, ele também muda se você trocar o arquivo de pasta ou de nome. No Edge, outros arquivos HTML abertos do seu computador conseguem ler esse histórico.
 
 **Parou de funcionar. E agora?**
 Confira a internet e se a sessão ainda abre no ingresso.com. Se abrir, o site pode ter mudado: o app usa um endereço dele que não é documentado e pode mudar sem aviso.
 
 ## Para quem desenvolve
 
-O código fica em `src/`, sem dependências. O `monitor.html` é gerado, então não o edite direto: a política de segurança da página recusa código alterado.
+O código fica em `src/`, sem dependências. O `index.html` é gerado, então não o edite direto: a política de segurança da página recusa código alterado.
 
 ```
-npm run montar   # gera o monitor.html
+npm run montar   # gera o index.html
 npm test         # gera e roda os testes
 ```
 
@@ -155,6 +160,14 @@ npm test         # gera e roda os testes
 | `src/avisos.js` | Notificação, som e faixa |
 | `src/app.js` | Tela |
 
+O GitHub Pages publica a branch `main` a partir da raiz. Rode `npm test` antes de enviar, para o `index.html` ir atualizado.
+
 Os termos do projeto estão em [CONTEXT.md](CONTEXT.md), e o protótipo da tela em [docs/prototipo-tela.html](docs/prototipo-tela.html).
 
-Projeto independente, sem vínculo com o ingresso.com.
+## Aviso legal e licença
+
+Projeto independente, gratuito e de código aberto, sem fins comerciais. Não tem vínculo, parceria, patrocínio ou endosso do ingresso.com, de redes de cinema, de distribuidoras ou de qualquer outra empresa. Nomes, marcas e cartazes pertencem aos seus respectivos titulares e são exibidos apenas para identificação.
+
+As informações e previsões são estimativas, podem conter erros ou ficar indisponíveis e não garantem a disponibilidade de assentos. O projeto é oferecido no estado em que se encontra, sem garantias, e seu uso é de responsabilidade de quem o utiliza. Nos limites da lei, o autor não se responsabiliza por decisões, perdas ou danos decorrentes desse uso.
+
+O código está sob a [licença MIT](LICENSE): use, copie, altere e distribua livremente, mantendo o aviso de copyright. A licença não abrange marcas, cartazes nem dados de terceiros.
