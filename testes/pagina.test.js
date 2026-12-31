@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { montar } from '../montar.js';
 
 const pagina = () => montar();
@@ -14,8 +14,8 @@ test('o código da página é válido', () => {
   const js = pagina().match(/<script type="module">([\s\S]*)<\/script>/)[1];
   assert.doesNotThrow(() => new Function(js));
 });
-test('monitor.html está atualizado com o código-fonte', () => {
-  assert.equal(readFileSync(new URL('../monitor.html', import.meta.url), 'utf8'), pagina(), 'rode: npm run montar');
+test('index.html está atualizado com o código-fonte', () => {
+  assert.equal(readFileSync(new URL('../index.html', import.meta.url), 'utf8'), pagina(), 'rode: npm run montar');
 });
 test('os módulos se ligam sem conflito de nomes ao serem juntados', () => {
   const js = pagina().match(/<script type="module">([\s\S]*)<\/script>/)[1];
@@ -32,4 +32,8 @@ test('a política de segurança só libera o próprio código e os endereços do
 });
 test('nenhum serviço de terceiros nem código em atributos', () => {
   const p = pagina(); assert.doesNotMatch(p, /googleapis|gstatic/); assert.doesNotMatch(p, /<[^>]+\son\w+="/);
+});
+test('o GitHub Pages serve os arquivos como estão, e a licença é livre', () => {
+  assert.ok(existsSync(new URL('../.nojekyll', import.meta.url)));
+  assert.match(readFileSync(new URL('../LICENSE', import.meta.url), 'utf8'), /^MIT License/);
 });
