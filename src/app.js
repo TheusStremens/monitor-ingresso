@@ -27,10 +27,34 @@ const agora = () => Date.now() >= fim() ? fim() : h.leituras.at(-1);
 const instante = () => T ?? agora();
 const analise = (t = instante(), alvo = true) => analisar(h, { t, fim: fim(), grupo: h.config.grupo, area: alvo ? h.config.area : null });
 
+/** Veste a página com o cartaz do filme. Só troca as cores depois que a imagem carrega; se ela falhar, fica a paleta padrão. */
+let cartaz = null;
+/** Desenha no .tom a cor média do cartaz, reduzindo pela metade até um pixel. Sobre cinza, fica só o tom, sem a claridade. */
+function tingir(imagem) {
+  const tom = $('.tom'), rascunho = document.createElement('canvas'), r = rascunho.getContext('2d');
+  rascunho.width = rascunho.height = 256;
+  r.imageSmoothingQuality = 'high'; r.globalCompositeOperation = 'copy';
+  r.drawImage(imagem, 0, 0, 256, 256);
+  for (let n = 256; n > 1; n /= 2) r.drawImage(rascunho, 0, 0, n, n, 0, 0, n / 2, n / 2);
+  tom.width = tom.height = 1;
+  const p = tom.getContext('2d');
+  p.fillStyle = '#808080'; p.fillRect(0, 0, 1, 1);
+  p.globalCompositeOperation = 'color'; p.drawImage(rascunho, 0, 0, 1, 1, 0, 0, 1, 1);
+}
+function vestir(url) {
+  if (url === cartaz) return;
+  cartaz = url;
+  document.body.classList.remove('com-cartaz'); document.body.style.removeProperty('--poster');
+  if (!url) return;
+  const imagem = new Image();
+  imagem.onload = () => { if (cartaz === url) { tingir(imagem); document.body.style.setProperty('--poster', `url("${url}")`); document.body.classList.add('com-cartaz'); } };
+  imagem.src = url;
+}
+
 /* ---------- início ---------- */
 function telaInicial() {
   const lista = banco.listar();
-  document.body.style.removeProperty('--poster');
+  vestir(null);
   document.title = 'Monitor de sessões';
   app.innerHTML = `<div class="inicio"><div class="sala"><div class="tela"><div><h1>Qual sessão?</h1><p>Cole o link da página de assentos do ingresso.com.</p>
     <form><input name="link" aria-label="Link da sessão" placeholder="https://checkout.ingresso.com/assentos?sessionId=…" autocomplete="off" required autofocus><button class="botao cheio">Monitorar</button></form><p class="erro" role="alert"></p></div></div><div class="feixe"></div>
@@ -76,8 +100,8 @@ const campos = {
 };
 
 function telaSessao() {
-  const s = h.sessao, poster = posterSeguro(s.poster);
-  poster ? document.body.style.setProperty('--poster', `url("${poster}")`) : document.body.style.removeProperty('--poster');
+  const s = h.sessao;
+  vestir(posterSeguro(s.poster));
   app.innerHTML = `<header class="topo"><div><h2>${esc(s.filme)}</h2><div class="menor suave">${[s.cinema, s.sala, quando(s.inicio), s.tipo].filter(Boolean).map(esc).join(', ')}</div></div>
     <nav><a class="botao" style="color:inherit;text-decoration:none" href="#">Outras sessões</a>${h.ativo ? '<button class="botao" data-parar>Parar monitoramento</button>' : Date.now() < s.inicio ? '<button class="botao cheio" data-retomar>Retomar</button>' : ''}</nav></header>
    <div class="sala"><div class="tela" aria-live="polite"><div><h1 data-f="titulo"></h1><p data-f="motivo"></p></div></div><div class="feixe"></div><div class="nome-tela">Tela</div>
