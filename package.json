@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Acompanha as vagas de uma sessão de cinema do ingresso.com",
   "scripts": {
-    "test": "node --test \"testes/*.test.js\""
+    "montar": "node montar.js",
+    "test": "node montar.js && node --test \"testes/*.test.js\""
   }
 }
