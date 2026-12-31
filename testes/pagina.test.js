@@ -33,6 +33,14 @@ test('a política de segurança só libera o próprio código e os endereços do
 test('nenhum serviço de terceiros nem código em atributos', () => {
   const p = pagina(); assert.doesNotMatch(p, /googleapis|gstatic/); assert.doesNotMatch(p, /<[^>]+\son\w+="/);
 });
+test('o aviso legal aparece em todas as telas, com a licença e o código', () => {
+  const p = pagina(), rodape = p.match(/<footer[^>]*>([\s\S]*?)<\/footer>/)?.[1] ?? '';
+  assert.ok(p.indexOf('<footer') > p.indexOf('</main>'), 'fora do main, que muda a cada tela');
+  for (const trecho of [/sem fins comerciais/, /não tem vínculo/, /ingresso\.com/, /não se responsabiliza/, /sem garantias/]) assert.match(rodape, trecho);
+  const links = rodape.match(/<a [^>]+>/g) ?? [];
+  assert.equal(links.length, 2);
+  for (const a of links) assert.match(a, /target="_blank" rel="noopener"/, 'sair da aba interromperia o monitoramento');
+});
 test('o GitHub Pages serve os arquivos como estão, e a licença é livre', () => {
   assert.ok(existsSync(new URL('../.nojekyll', import.meta.url)));
   assert.match(readFileSync(new URL('../LICENSE', import.meta.url), 'utf8'), /^MIT License/);
