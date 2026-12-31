@@ -30,7 +30,7 @@ Não precisa escolher assento nem entrar na sua conta.
 
 Abra o `monitor.html` com dois cliques e cole o link. As sessões que você já acompanhou ficam listadas embaixo.
 
-![Tela inicial com o campo para colar o link e a lista de sessões](docs/imagens/inicio.png)
+![Página inicial em forma de sala de cinema: o campo para colar o link fica na tela, e as sessões salvas aparecem como ingressos](docs/imagens/inicio.png)
 
 ### 4. Deixe a aba aberta
 
@@ -95,7 +95,11 @@ Você escolhe com quantas vagas quer ser avisado. O app também avisa quando o r
 
 O aviso aparece no topo da página, com som, e como notificação do computador se você tiver ativado. Use **Testar aviso** para conferir se está funcionando.
 
-![Faixa laranja no topo da página com o aviso "Restam 108 vagas na sala"](docs/imagens/aviso.png)
+![Faixa clara no topo da página com o aviso "Restam 108 vagas na sala"](docs/imagens/aviso.png)
+
+### As cores do filme
+
+A página se veste com o tom do cartaz: alaranjada para Duna, esverdeada para Vingadores. Só o tom muda. O contraste é testado para qualquer cor de cartaz, para a leitura vir sempre primeiro. Se o cartaz não carregar, fica a paleta padrão.
 
 ## Entenda o mapa
 
